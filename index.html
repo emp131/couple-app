@@ -128,7 +128,7 @@
   .section-title { font-weight: 700; margin: 22px 0 4px; font-size: 15px; }
   .small-muted { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 4px 0 10px; }
   .row { display: flex; gap: 8px; }
-  .row > * { flex: 1; }
+  .row > * { flex: 1; min-width: 0; }
   #photoView { background: #000; width: auto; max-width: 96vw; }
   #photoView img { display: block; max-width: 96vw; max-height: 90vh; }
   .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 60; white-space: nowrap; }
@@ -233,7 +233,8 @@
       <input id="customEmoji" maxlength="4" placeholder="🙂" style="flex:0 0 60px;padding:12px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-size:18px">
       <input id="customTitle" maxlength="60" placeholder="e.g. Visit Grandma's village" style="padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px">
     </div>
-    <button class="btn ghost full" id="addCustom" style="margin-top:8px">Add activity</button>
+    <label class="field">Category<select id="customCat"></select></label>
+    <button class="btn ghost full" id="addCustom">Add activity</button>
 
     <div class="section-title">Backup</div>
     <div class="small-muted">Everything is saved only in this browser on this device. Download a backup now and then so you don't lose your journal.</div>
@@ -371,6 +372,9 @@ const ACTIVITY_LIST = [
 ];
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const BUILT_IN = ACTIVITY_LIST.map(([e, t, c]) => ({ id: slug(t), e, t, c }));
+const CATEGORIES = [...new Set(BUILT_IN.map(a => a.c))];
+document.getElementById('customCat').innerHTML = '<option value="">Choose a category…</option>'
+  + CATEGORIES.map(c => `<option>${c}</option>`).join('');
 
 /* ---------------------------------------------------------------
    2. Saving data in the browser (IndexedDB — has room for photos)
@@ -492,7 +496,7 @@ function renderSwipe() {
       const a = byId(id), top = i === arr.length - 1;
       return `<div class="card ${top ? 'top' : 'behind'}" data-id="${a.id}">
         <div class="stamp yes">YES</div><div class="stamp no">NOPE</div><div class="stamp super">★ SUPER</div>
-        <div class="emoji">${esc(a.e)}</div><div class="title">${esc(a.t)}</div><div class="chip">${esc(a.c)}</div></div>`;
+        <div class="emoji">${esc(a.e)}</div><div class="title">${esc(a.t)}</div>${a.c ? `<div class="chip">${esc(a.c)}</div>` : ''}</div>`;
     }).join('');
     attachDrag(deck.querySelector('.card.top'));
   }
@@ -805,15 +809,16 @@ $('settings').addEventListener('close', () => {
   if (a && b && (a !== S.names[0] || b !== S.names[1]) && S.names[0]) { S.names = [a, b]; save(); renderAll(); }
 });
 $('addCustom').onclick = () => {
-  const t = $('customTitle').value.trim();
+  const t = $('customTitle').value.trim(), c = $('customCat').value;
   if (!t) return toast('Type an activity first');
-  S.custom.push({ id: 'custom-' + Date.now().toString(36), e: $('customEmoji').value.trim() || '✨', t, c: 'Your own idea' });
+  if (!c) return toast('Pick a category');
+  S.custom.push({ id: 'custom-' + Date.now().toString(36), e: $('customEmoji').value.trim() || '✨', t, c });
   // Put it next in both decks so you see it soon
   syncOrders();
   const id = S.custom[S.custom.length - 1].id;
   for (const p of [0, 1]) S.order[p] = [id, ...S.order[p].filter(x => x !== id)];
   save(); renderAll();
-  $('customTitle').value = ''; $('customEmoji').value = '';
+  $('customTitle').value = ''; $('customEmoji').value = ''; $('customCat').value = '';
   toast('Added to both decks');
 };
 $('exportBtn').onclick = exportBackup;
@@ -836,6 +841,8 @@ $('resetAll').onclick = async () => {
 async function start() {
   try { const saved = await db.get('state'); if (saved) S = { ...fresh(), ...saved }; }
   catch { toast('Could not load saved data'); }
+  // Older versions labelled own activities "Your own idea" — drop that label
+  S.custom.forEach(a => { if (a.c === 'Your own idea') a.c = ''; });
   if (!S.names[0]) { $('nameA').value = ''; $('nameB').value = ''; return showView('setup'); }
   syncOrders();
   showView('swipe');
