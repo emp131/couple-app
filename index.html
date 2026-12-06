@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5a6e">
+<title>Together — things to do as a couple</title>
+<style>
+  :root {
+    --bg: #fff7f3; --card: #ffffff; --ink: #2b2230; --muted: #8a7f88; --line: #f0e4df;
+    --accent: #ff5a6e; --yes: #22a868; --no: #8f96a0; --super: #f0a500;
+    --radius: 20px; --shadow: 0 10px 30px rgba(80, 30, 40, .12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, textarea { font: inherit; color: inherit; }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 6px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -.3px; }
+  header h1 span { color: var(--accent); }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; }
+  .icon-btn:hover { background: var(--line); }
+
+  main { flex: 1; padding: 0 18px 90px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  nav .inner { display: flex; width: 100%; max-width: 480px; }
+  nav button { flex: 1; padding: 10px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--muted); position: relative; }
+  nav button .i { font-size: 22px; }
+  nav button.active { color: var(--accent); font-weight: 600; }
+  .badge { position: absolute; top: 4px; left: calc(50% + 8px); background: var(--accent); color: #fff; font-size: 11px; border-radius: 10px; padding: 1px 6px; font-weight: 700; }
+
+  /* Setup */
+  .setup { text-align: center; padding-top: 30px; }
+  .setup .big { font-size: 64px; }
+  .setup p { color: var(--muted); line-height: 1.5; }
+  .field { display: block; text-align: left; margin: 14px 0; font-size: 14px; color: var(--muted); }
+  .field input, .field textarea, .field select { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 600; font-size: 16px; }
+  .btn.full { width: 100%; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.danger { background: #fff; color: #c62f3f; border: 1.5px solid #f3c7cc; }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  /* Who is swiping */
+  .who { display: flex; background: #fff; border-radius: 14px; padding: 4px; border: 1.5px solid var(--line); margin: 6px 0 4px; }
+  .who button { flex: 1; padding: 9px; border-radius: 10px; font-weight: 600; color: var(--muted); }
+  .who button.active { background: var(--accent); color: #fff; }
+  .progress { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0 10px; }
+
+  /* Card deck */
+  .deck { position: relative; height: min(58vh, 440px); margin: 0 auto; }
+  .card { position: absolute; inset: 0; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; user-select: none; touch-action: none; will-change: transform; }
+  .card.top { cursor: grab; }
+  .card.top:active { cursor: grabbing; }
+  .card.behind { transform: scale(.95) translateY(14px); opacity: .7; }
+  .card .emoji { font-size: 96px; line-height: 1; margin-bottom: 22px; pointer-events: none; }
+  .card .title { font-size: 26px; font-weight: 700; line-height: 1.2; pointer-events: none; }
+  .chip { display: inline-block; margin-top: 14px; font-size: 13px; padding: 5px 12px; border-radius: 999px; background: #fff0ec; color: #c9485a; pointer-events: none; }
+  .stamp { position: absolute; top: 26px; padding: 6px 14px; border: 4px solid; border-radius: 10px; font-weight: 800; font-size: 26px; letter-spacing: 1px; opacity: 0; pointer-events: none; }
+  .stamp.yes { left: 22px; color: var(--yes); transform: rotate(-14deg); }
+  .stamp.no { right: 22px; color: var(--no); transform: rotate(14deg); }
+  .stamp.super { left: 50%; top: auto; bottom: 30px; transform: translateX(-50%); color: var(--super); }
+  .empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted); padding: 30px; border: 2px dashed var(--line); border-radius: var(--radius); }
+  .empty .big { font-size: 54px; margin-bottom: 10px; }
+
+  .actions { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 22px; }
+  .round { width: 64px; height: 64px; border-radius: 50%; background: #fff; box-shadow: var(--shadow); font-size: 28px; display: grid; place-items: center; transition: transform .12s; }
+  .round:active { transform: scale(.92); }
+  .round.small { width: 46px; height: 46px; font-size: 20px; }
+  .round.no { color: var(--no); }
+  .round.yes { color: var(--yes); }
+  .round.super { color: var(--super); }
+  .round:disabled { opacity: .35; }
+  .hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+
+  /* Pass the phone cover */
+  .cover { position: fixed; inset: 0; background: var(--accent); color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; z-index: 50; }
+  .cover.show { display: flex; }
+  .cover .big { font-size: 70px; }
+  .cover h2 { margin: 14px 0 6px; font-size: 26px; }
+  .cover p { opacity: .9; margin: 0 0 26px; }
+  .cover .btn { background: #fff; color: var(--accent); }
+
+  /* Matches */
+  .filters { display: flex; gap: 8px; margin: 8px 0 14px; }
+  .filters button { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-size: 14px; color: var(--muted); }
+  .filters button.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .match { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(80,30,40,.06); cursor: pointer; }
+  .match .emoji { font-size: 34px; width: 44px; text-align: center; flex-shrink: 0; }
+  .match .body { flex: 1; min-width: 0; }
+  .match .name { font-weight: 600; }
+  .match .why { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .match .why.super { color: #b27b00; }
+  .match .thumbs { display: flex; gap: 4px; margin-top: 6px; }
+  .match .thumbs img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; }
+  .match.tried .name { color: var(--muted); }
+  .tick { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .tick input { width: 24px; height: 24px; accent-color: var(--yes); cursor: pointer; margin: 0; }
+  .note { color: var(--muted); text-align: center; padding: 40px 10px; line-height: 1.5; }
+  .note .big { font-size: 50px; }
+
+  /* Dialogs */
+  dialog { border: none; border-radius: 22px; padding: 0; width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 40px); box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--ink); }
+  dialog::backdrop { background: rgba(40, 20, 30, .45); }
+  .dlg { padding: 20px; }
+  .dlg-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .dlg-head .emoji { font-size: 40px; }
+  .dlg-head h2 { margin: 0; font-size: 20px; flex: 1; }
+  .dlg-foot { display: flex; gap: 10px; margin-top: 18px; }
+  .dlg-foot .btn { flex: 1; }
+  .switch { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #f2fbf6; color: #17734a; font-weight: 600; cursor: pointer; }
+  .switch input { width: 22px; height: 22px; accent-color: var(--yes); margin: 0; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  .photo { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--line); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block; }
+  .photo .x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; display: grid; place-items: center; }
+  .add-photo { aspect-ratio: 1; border-radius: 12px; border: 2px dashed #e3cfc8; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .add-photo .plus { font-size: 26px; }
+  .journal-body[hidden] { display: none; }
+  .saved { font-size: 12px; color: var(--yes); text-align: right; height: 14px; }
+  .section-title { font-weight: 700; margin: 22px 0 4px; font-size: 15px; }
+  .small-muted { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 4px 0 10px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  #photoView { background: #000; width: auto; max-width: 96vw; }
+  #photoView img { display: block; max-width: 96vw; max-height: 90vh; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 60; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Together<span>.</span></h1>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙️</button>
+  </header>
+
+  <main>
+    <!-- First-time setup -->
+    <section class="view" id="view-setup">
+      <div class="setup">
+        <div class="big">💞</div>
+        <h2>Find things you both want to do</h2>
+        <p>Each of you swipes through activities.<br>Right = yes, left = no, star = “I really want this!”.<br>Things you both like show up in your matches.</p>
+        <label class="field">First person's name<input id="nameA" maxlength="20" autocomplete="off" placeholder="e.g. Alex"></label>
+        <label class="field">Second person's name<input id="nameB" maxlength="20" autocomplete="off" placeholder="e.g. Sam"></label>
+        <button class="btn full" id="startBtn">Let's start</button>
+      </div>
+    </section>
+
+    <!-- Swiping -->
+    <section class="view" id="view-swipe">
+      <div class="who" id="who"></div>
+      <div class="progress" id="progress"></div>
+      <div class="deck" id="deck"></div>
+      <div class="actions">
+        <button class="round small" id="undoBtn" aria-label="Undo last swipe" title="Undo">↩️</button>
+        <button class="round no" id="noBtn" aria-label="No" title="No (←)">✕</button>
+        <button class="round super" id="superBtn" aria-label="Super like" title="Super like (↑)">★</button>
+        <button class="round yes" id="yesBtn" aria-label="Yes" title="Yes (→)">♥</button>
+      </div>
+      <div class="hint">Drag the card, or use the buttons · ★ shows it as a match even if your partner says no</div>
+    </section>
+
+    <!-- Matches -->
+    <section class="view" id="view-matches">
+      <div class="filters" id="filters">
+        <button data-f="all" class="active">All</button>
+        <button data-f="todo">To try</button>
+        <button data-f="tried">Tried ✓</button>
+      </div>
+      <div id="matchList"></div>
+    </section>
+  </main>
+
+  <nav><div class="inner">
+    <button data-view="swipe" class="active"><span class="i">🃏</span>Swipe</button>
+    <button data-view="matches"><span class="i">💞</span>Matches<span class="badge" id="matchBadge" hidden></span></button>
+  </div></nav>
+</div>
+
+<!-- "Pass the phone" cover so you don't peek at each other's answers -->
+<div class="cover" id="cover">
+  <div class="big">📱</div>
+  <h2 id="coverTitle"></h2>
+  <p>No peeking at each other's answers!</p>
+  <button class="btn" id="coverBtn">I'm ready</button>
+</div>
+
+<!-- Journal entry -->
+<dialog id="journal">
+  <div class="dlg">
+    <div class="dlg-head">
+      <div class="emoji" id="jEmoji"></div>
+      <h2 id="jTitle"></h2>
+      <button class="icon-btn" id="jClose" aria-label="Close">✕</button>
+    </div>
+    <div class="small-muted" id="jWhy"></div>
+    <label class="switch"><input type="checkbox" id="jTried"> We tried it!</label>
+    <div class="journal-body" id="jBody">
+      <label class="field">When?<input type="date" id="jDate"></label>
+      <div class="field" style="margin-bottom:4px">Photos</div>
+      <div class="photos" id="jPhotos"></div>
+      <input type="file" id="jFile" accept="image/*" multiple hidden>
+      <label class="field">How was it?<textarea id="jText" rows="5" maxlength="2000" placeholder="What did you do, what was the best part, would you do it again?"></textarea></label>
+      <div class="saved" id="jSaved"></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" id="jDone">Done</button></div>
+  </div>
+</dialog>
+
+<!-- Settings -->
+<dialog id="settings">
+  <div class="dlg">
+    <div class="dlg-head"><div class="emoji">⚙️</div><h2>Settings</h2><button class="icon-btn" id="sClose" aria-label="Close">✕</button></div>
+
+    <div class="section-title">Names</div>
+    <div class="row">
+      <label class="field">Person 1<input id="sNameA" maxlength="20"></label>
+      <label class="field">Person 2<input id="sNameB" maxlength="20"></label>
+    </div>
+
+    <div class="section-title">Add your own activity</div>
+    <div class="small-muted">It goes into both of your decks.</div>
+    <div class="row">
+      <input id="customEmoji" maxlength="4" placeholder="🙂" style="flex:0 0 60px;padding:12px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-size:18px">
+      <input id="customTitle" maxlength="60" placeholder="e.g. Visit Grandma's village" style="padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px">
+    </div>
+    <button class="btn ghost full" id="addCustom" style="margin-top:8px">Add activity</button>
+
+    <div class="section-title">Backup</div>
+    <div class="small-muted">Everything is saved only in this browser on this device. Download a backup now and then so you don't lose your journal.</div>
+    <div class="row">
+      <button class="btn ghost" id="exportBtn">Download backup</button>
+      <button class="btn ghost" id="importBtn">Restore backup</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+
+    <div class="section-title">Start over</div>
+    <div class="row">
+      <button class="btn danger" id="resetSwipes">Redo all swipes</button>
+      <button class="btn danger" id="resetAll">Delete everything</button>
+    </div>
+    <div class="small-muted" style="margin-top:8px">“Redo all swipes” keeps your journal entries.</div>
+  </div>
+</dialog>
+
+<dialog id="photoView"><img id="photoBig" alt=""></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------------------------------------------------------
+   1. The activity list. Add or remove lines here to change the deck.
+   Format: [emoji, title, category]
+---------------------------------------------------------------- */
+const ACTIVITY_LIST = [
+  ['🥾','Go hiking','Outdoors'], ['⛺','Go camping under the stars','Outdoors'], ['🧺','Have a picnic in the park','Outdoors'],
+  ['🌅','Watch the sunrise together','Outdoors'], ['🔭','Go stargazing','Outdoors'], ['🚴','Go on a bike ride','Outdoors'],
+  ['🛶','Go kayaking or canoeing','Outdoors'], ['🏖️','Spend a day at the beach','Outdoors'], ['🌺','Visit a botanical garden','Outdoors'],
+  ['🎣','Go fishing','Outdoors'], ['🍓','Pick fruit at a farm','Outdoors'], ['🐦','Go birdwatching','Outdoors'],
+  ['🚶','Explore a new neighborhood on foot','Outdoors'], ['🧭','Try geocaching','Outdoors'],
+
+  ['🧗','Go bouldering or rock climbing','Active'], ['⛸️','Go ice skating','Active'], ['🎿','Go skiing or snowboarding','Active'],
+  ['💃','Take a dance class together','Active'], ['🧘','Go to a yoga class','Active'], ['🎾','Play tennis','Active'],
+  ['🎳','Go bowling','Active'], ['⛳','Play mini golf','Active'], ['🏊','Go swimming','Active'],
+  ['🏃','Run a 5K together','Active'], ['🏄','Try surfing','Active'], ['🐎','Go horseback riding','Active'],
+  ['🏸','Play badminton','Active'], ['🏹','Try archery','Active'], ['🛼','Go roller skating','Active'],
+
+  ['🏺','Take a pottery class','Creative'], ['🎨','Paint together','Creative'], ['📷','Go on a photo walk','Creative'],
+  ['✉️','Write each other letters','Creative'], ['🧱','Build a LEGO set together','Creative'], ['🧶','Learn to knit or crochet','Creative'],
+  ['📒','Make a scrapbook of your memories','Creative'], ['🕯️','Go to a candle-making workshop','Creative'], ['🪴','Start a small garden','Creative'],
+  ['🎸','Make music together','Creative'], ['🔨','Do a DIY home project','Creative'], ['🎬','Make a short film together','Creative'],
+
+  ['🍜','Cook a cuisine you’ve never tried','Food & drink'], ['👩‍🍳','Take a cooking class','Food & drink'], ['🍞','Bake bread from scratch','Food & drink'],
+  ['🍷','Go to a wine tasting','Food & drink'], ['🥟','Explore a food market','Food & drink'], ['🍽️','Try a fancy tasting menu','Food & drink'],
+  ['🍝','Make homemade pasta','Food & drink'], ['🥐','Have breakfast in bed','Food & drink'], ['☕','Go café hopping','Food & drink'],
+  ['🌮','Find a new street food spot','Food & drink'], ['🍺','Brew your own beer or kombucha','Food & drink'], ['🎎','Have a themed dinner night','Food & drink'],
+  ['🍣','Make sushi at home','Food & drink'],
+
+  ['🏛️','Visit a museum','Culture'], ['🎤','See a live concert','Culture'], ['🎭','Go to the theatre or a musical','Culture'],
+  ['😂','Go to a comedy show','Culture'], ['🍿','Watch a movie at the cinema','Culture'], ['🎞️','Watch an open-air movie','Culture'],
+  ['🎪','Go to a music festival','Culture'], ['🖼️','Visit an art gallery','Culture'], ['🏟️','Watch a live sports game','Culture'],
+  ['🎙️','Go to an open-mic or poetry night','Culture'], ['🎷','Spend an evening in a jazz bar','Culture'],
+
+  ['🎲','Have a board game night','At home'], ['🧩','Do a big jigsaw puzzle','At home'], ['🎮','Play video games together','At home'],
+  ['📺','Have a movie marathon','At home'], ['🔐','Try an escape room','At home'], ['🧠','Join a pub quiz','At home'],
+  ['🎶','Have a karaoke night','At home'], ['📚','Read the same book and talk about it','At home'], ['🛁','Have a spa night at home','At home'],
+  ['♠️','Learn a new card game','At home'], ['🏕️','Build a blanket fort','At home'],
+
+  ['🚗','Take a spontaneous day trip','Travel & adventure'], ['🧳','Go on a weekend getaway','Travel & adventure'], ['🚆','Take a scenic train ride','Travel & adventure'],
+  ['🗺️','Go on a road trip','Travel & adventure'], ['✈️','Visit a country you’ve never been to','Travel & adventure'], ['🌲','Stay in a cabin in the woods','Travel & adventure'],
+  ['🎈','Ride in a hot air balloon','Travel & adventure'], ['🪂','Go skydiving','Travel & adventure'], ['🌳','Go zip-lining','Travel & adventure'],
+  ['🤿','Go snorkeling or scuba diving','Travel & adventure'], ['🎢','Spend a day at a theme park','Travel & adventure'], ['♨️','Visit a hot spring','Travel & adventure'],
+
+  ['🗣️','Learn a new language together','Learning'], ['📸','Take a photography class','Learning'], ['♟️','Learn to play chess','Learning'],
+  ['🪐','Visit a planetarium','Learning'], ['⛑️','Take a first aid course','Learning'], ['💻','Build a small app or website together','Learning'],
+
+  ['🤝','Volunteer together','Wellness & giving'], ['🕊️','Meditate together','Wellness & giving'], ['💆','Get a couples massage','Wellness & giving'],
+  ['📵','Have a phone-free day','Wellness & giving'], ['🐶','Walk dogs at an animal shelter','Wellness & giving'], ['🧖','Go to a sauna','Wellness & giving'],
+  ['🌱','Plant a tree','Wellness & giving'],
+
+  ['🥂','Host a dinner party','Social'], ['👯','Go on a double date','Social'], ['🎉','Throw a themed party','Social'],
+  ['🏷️','Join a club or class together','Social'],
+
+  // --- More ideas (added 2026-12-06) ---
+  ['🌇','Go on a sunset walk','Outdoors'], ['🏞️','Swim in a lake','Outdoors'], ['💦','Hike to a waterfall','Outdoors'],
+  ['🔥','Sit around a bonfire','Outdoors'], ['🛷','Go sledding','Outdoors'], ['☃️','Build a snowman','Outdoors'],
+  ['🚣','Rent a rowboat','Outdoors'], ['🏔️','Visit a national park','Outdoors'], ['🐚','Collect shells or pretty stones','Outdoors'],
+  ['🌙','Go on a night walk','Outdoors'], ['🌻','Visit a flower field','Outdoors'], ['🗻','Climb up to a viewpoint','Outdoors'],
+
+  ['🌊','Try stand-up paddleboarding','Active'], ['🥏','Throw a frisbee in the park','Active'], ['🤸','Go to a trampoline park','Active'],
+  ['🏓','Play table tennis','Active'], ['🏐','Play beach volleyball','Active'], ['💪','Do a workout class together','Active'],
+  ['🌬️','Try indoor skydiving','Active'], ['🥎','Play pickleball','Active'], ['⛷️','Go cross-country skiing','Active'],
+  ['🥊','Try a kickboxing class','Active'], ['🚵','Go on a multi-day bike tour','Active'], ['🏅','Do an obstacle course race','Active'],
+  ['🏌️','Hit balls at a driving range','Active'], ['🚤','Try wakeboarding','Active'],
+
+  ['🖌️','Paint pottery at a café','Creative'], ['💍','Make your own jewelry','Creative'], ['✒️','Take a calligraphy class','Creative'],
+  ['🎼','Write a song together','Creative'], ['🌈','Make a vision board for your future','Creative'], ['🪚','Try woodworking','Creative'],
+  ['🧵','Sew or upcycle old clothes','Creative'], ['✏️','Draw portraits of each other','Creative'], ['⏳','Make a time capsule','Creative'],
+  ['🌸','Take a flower arranging class','Creative'], ['👕','Make tie-dye shirts','Creative'], ['🍪','Decorate cookies together','Creative'],
+  ['🦢','Learn origami','Creative'], ['🖍️','Paint a wall or mural at home','Creative'],
+
+  ['🍫','Do a chocolate tasting','Food & drink'], ['🍕','Make pizza from scratch','Food & drink'], ['🧀','Go to a cheese tasting','Food & drink'],
+  ['🥢','Make dumplings together','Food & drink'], ['🍸','Take a cocktail-making class','Food & drink'], ['🫘','Take a barista class','Food & drink'],
+  ['🫕','Have a fondue night','Food & drink'], ['🥘','Cook a dish from your childhood','Food & drink'], ['🍴','Have a progressive dinner (one course per place)','Food & drink'],
+  ['🥕','Shop at a farmers’ market','Food & drink'], ['🍦','Make ice cream at home','Food & drink'], ['🧁','Go on a dessert crawl','Food & drink'],
+  ['🍖','Have a barbecue','Food & drink'], ['🍵','Go to a tea ceremony','Food & drink'], ['👨‍🍳','Let the chef choose at a restaurant','Food & drink'],
+
+  ['🩰','See a ballet or opera','Culture'], ['💄','See a drag show','Culture'], ['🏰','Visit a castle or palace','Culture'],
+  ['🛍️','Browse a flea market','Culture'], ['🐠','Visit a zoo or aquarium','Culture'], ['🏮','Go to a local festival','Culture'],
+  ['👻','Take a ghost tour','Culture'], ['⛩️','Visit a temple or old church','Culture'], ['🪄','See a magic show','Culture'],
+  ['🎻','Go to a classical concert','Culture'], ['🎧','Go to a silent disco','Culture'], ['📖','Pick books for each other in a bookstore','Culture'],
+  ['🎟️','Go to a film festival','Culture'], ['🗽','Take a guided city tour','Culture'],
+
+  ['🎥','Have a themed movie night','At home'], ['🏋️','Do a home workout together','At home'], ['🛋️','Redecorate a room together','At home'],
+  ['🍱','Have an indoor picnic','At home'], ['🏆','Have a game tournament','At home'], ['📅','Do a 30-day challenge together','At home'],
+  ['💿','Make playlists for each other','At home'], ['🛌','Have a lazy Sunday with no plans','At home'], ['📽️','Watch a documentary series','At home'],
+  ['🕺','Learn a dance from a video','At home'], ['🕵️','Play a murder mystery game','At home'], ['📝','Write your bucket lists','At home'],
+  ['🩳','Have a pajama day','At home'],
+
+  ['🛖','Go glamping','Travel & adventure'], ['🛳️','Go on a cruise','Travel & adventure'], ['🏝️','Take a ferry to an island','Travel & adventure'],
+  ['🍇','Visit a wine region','Travel & adventure'], ['🎒','Go backpacking','Travel & adventure'], ['🏡','Stay in a treehouse','Travel & adventure'],
+  ['🦁','Go on a safari or wildlife tour','Travel & adventure'], ['🌌','See the northern lights','Travel & adventure'], ['🪢','Try bungee jumping','Travel & adventure'],
+  ['🪁','Go paragliding','Travel & adventure'], ['🐋','Go whale watching','Travel & adventure'], ['🛵','Take a scooter trip','Travel & adventure'],
+  ['🦇','Explore a cave','Travel & adventure'], ['🛤️','Take an overnight train','Travel & adventure'], ['🏠','Visit the place where one of you grew up','Travel & adventure'],
+
+  ['🤟','Learn sign language','Learning'], ['🎓','Go to a talk or lecture','Learning'], ['🤹','Learn to juggle','Learning'],
+  ['🎹','Learn to play an instrument','Learning'], ['🥋','Take a self-defense class','Learning'], ['⛵','Learn to sail','Learning'],
+  ['🔬','Visit a science museum','Learning'], ['🖥️','Take an online course together','Learning'], ['🃏','Learn some magic tricks','Learning'],
+  ['🍄','Learn to identify plants or mushrooms','Learning'], ['📗','Cook your way through a cookbook','Learning'],
+
+  ['🩸','Donate blood together','Wellness & giving'], ['🧤','Clean up a beach or park','Wellness & giving'], ['🤫','Go on a silent retreat','Wellness & giving'],
+  ['🧊','Try a cold plunge','Wellness & giving'], ['🍃','Go forest bathing','Wellness & giving'], ['🍲','Cook for someone who needs it','Wellness & giving'],
+  ['🔔','Go to a sound bath','Wellness & giving'], ['💌','Write gratitude letters to each other','Wellness & giving'], ['💬','Start a weekly check-in talk','Wellness & giving'],
+
+  ['🎴','Host a game night with friends','Social'], ['🥗','Have a potluck with friends','Social'], ['👪','Visit family together','Social'],
+  ['🌍','Go to a language exchange meetup','Social'], ['🍿','Host a movie night for friends','Social'], ['🎁','Throw a surprise party','Social'],
+  ['📣','Watch a big game at a sports bar','Social'], ['🪩','Go out dancing at a club','Social'], ['🙋','Go to an event and meet new people','Social'],
+
+  ['💘','Recreate your first date','Romance'], ['❓','Go on a mystery date (one plans, one is surprised)','Romance'], ['🎵','Slow dance in the living room','Romance'],
+  ['📸','Do a couples photo shoot','Romance'], ['🏨','Stay one night in a fancy hotel','Romance'], ['🎀','Plan surprise dates for each other','Romance'],
+  ['🌃','Have drinks at a rooftop bar','Romance'], ['✅','Have a “yes day” for each other','Romance'], ['🚡','Ride a cable car at sunset','Romance'],
+  ['🗂️','Look through old photos together','Romance'], ['🥂','Have a candlelit dinner at home','Romance'],
+];
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const BUILT_IN = ACTIVITY_LIST.map(([e, t, c]) => ({ id: slug(t), e, t, c }));
+
+/* ---------------------------------------------------------------
+   2. Saving data in the browser (IndexedDB — has room for photos)
+---------------------------------------------------------------- */
+const db = {
+  _p: null,
+  open() {
+    return this._p ||= new Promise((res, rej) => {
+      const r = indexedDB.open('together-app', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async run(mode, fn) {
+    const d = await this.open();
+    return new Promise((res, rej) => {
+      const tx = d.transaction('kv', mode);
+      const req = fn(tx.objectStore('kv'));
+      tx.oncomplete = () => res(req && req.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+  get: k => db.run('readonly', s => s.get(k)),
+  set: (k, v) => db.run('readwrite', s => s.put(v, k)),
+  del: k => db.run('readwrite', s => s.delete(k)),
+  keys: () => db.run('readonly', s => s.getAllKeys()),
+  clear: () => db.run('readwrite', s => s.clear()),
+};
+
+/* ---------------------------------------------------------------
+   3. App state
+   swipes[person][activityId] = 'yes' | 'no' | 'super'
+   journal[activityId] = { tried, date, text, photos: [photoId] }
+---------------------------------------------------------------- */
+const fresh = () => ({ names: ['', ''], swipes: [{}, {}], order: [[], []], history: [[], []], custom: [], journal: {} });
+let S = fresh();
+let me = 0;          // whose turn it is to swipe (0 or 1)
+let filter = 'all';
+let busy = false;    // true while a card is flying away
+
+const save = () => db.set('state', S);
+const allActivities = () => [...BUILT_IN, ...S.custom];
+const byId = id => allActivities().find(a => a.id === id);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Make sure each person's shuffled deck contains every activity (e.g. after new ones are added).
+function syncOrders() {
+  const ids = allActivities().map(a => a.id);
+  for (const p of [0, 1]) {
+    const have = new Set(S.order[p]);
+    const missing = shuffle(ids.filter(id => !have.has(id)));
+    S.order[p] = [...S.order[p].filter(id => ids.includes(id)), ...missing];
+  }
+}
+
+/* ---------------------------------------------------------------
+   4. Matches
+   A match = both have answered, and either both said yes/super,
+   or at least one of them gave a super like.
+---------------------------------------------------------------- */
+function getMatches() {
+  return allActivities().filter(a => {
+    const x = S.swipes[0][a.id], y = S.swipes[1][a.id];
+    if (!x || !y) return false;
+    return (x !== 'no' && y !== 'no') || x === 'super' || y === 'super';
+  });
+}
+function whyText(a) {
+  const x = S.swipes[0][a.id], y = S.swipes[1][a.id], [A, B] = S.names.map(esc);
+  if (x === 'super' && y === 'super') return { t: '⭐ You both super-liked this!', s: true };
+  if (x === 'super' && y === 'no') return { t: `⭐ ${A} really wants to do this`, s: true };
+  if (y === 'super' && x === 'no') return { t: `⭐ ${B} really wants to do this`, s: true };
+  if (x === 'super') return { t: `You both said yes · ⭐ from ${A}`, s: false };
+  if (y === 'super') return { t: `You both said yes · ⭐ from ${B}`, s: false };
+  return { t: 'You both said yes', s: false };
+}
+
+/* ---------------------------------------------------------------
+   5. Screens
+---------------------------------------------------------------- */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  document.querySelector('nav').style.display = name === 'setup' ? 'none' : '';
+  if (name === 'swipe') renderSwipe();
+  if (name === 'matches') renderMatches();
+}
+
+function renderAll() {
+  renderSwipe();
+  renderMatches();
+}
+
+function remaining(p) { return S.order[p].filter(id => !S.swipes[p][id]); }
+
+function renderSwipe() {
+  $('who').innerHTML = S.names.map((n, i) =>
+    `<button data-p="${i}" class="${i === me ? 'active' : ''}">${esc(n)}</button>`).join('');
+  const total = allActivities().length;
+  const done = total - remaining(me).length;
+  $('progress').textContent = `${esc(S.names[me])} has answered ${done} of ${total}`;
+
+  const left = remaining(me);
+  const deck = $('deck');
+  if (!left.length) {
+    const other = 1 - me, otherLeft = remaining(other).length;
+    deck.innerHTML = `<div class="empty"><div class="big">🎉</div><b>All done, ${esc(S.names[me])}!</b>
+      <p>${otherLeft ? `Now hand the phone to ${esc(S.names[other])} — they have ${otherLeft} left.` : 'You have both finished. Check your matches!'}</p></div>`;
+  } else {
+    deck.innerHTML = left.slice(0, 2).reverse().map((id, i, arr) => {
+      const a = byId(id), top = i === arr.length - 1;
+      return `<div class="card ${top ? 'top' : 'behind'}" data-id="${a.id}">
+        <div class="stamp yes">YES</div><div class="stamp no">NOPE</div><div class="stamp super">★ SUPER</div>
+        <div class="emoji">${esc(a.e)}</div><div class="title">${esc(a.t)}</div><div class="chip">${esc(a.c)}</div></div>`;
+    }).join('');
+    attachDrag(deck.querySelector('.card.top'));
+  }
+  const noCards = !left.length;
+  ['noBtn', 'yesBtn', 'superBtn'].forEach(b => $(b).disabled = noCards);
+  $('undoBtn').disabled = !S.history[me].length;
+  updateBadge();
+}
+
+function updateBadge() {
+  const n = getMatches().filter(a => !S.journal[a.id]?.tried).length;
+  $('matchBadge').hidden = !n;
+  $('matchBadge').textContent = n;
+}
+
+/* Dragging a card with mouse or finger */
+function attachDrag(card) {
+  if (!card) return;
+  let sx = 0, sy = 0, dx = 0, dy = 0, dragging = false;
+  const stamps = { yes: card.querySelector('.stamp.yes'), no: card.querySelector('.stamp.no'), super: card.querySelector('.stamp.super') };
+  card.addEventListener('pointerdown', e => {
+    if (busy) return;
+    dragging = true; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+    card.setPointerCapture(e.pointerId);
+    card.style.transition = 'none';
+  });
+  card.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 14}deg)`;
+    const up = -dy > Math.abs(dx);
+    stamps.yes.style.opacity = !up && dx > 0 ? Math.min(dx / 100, 1) : 0;
+    stamps.no.style.opacity = !up && dx < 0 ? Math.min(-dx / 100, 1) : 0;
+    stamps.super.style.opacity = up ? Math.min(-dy / 100, 1) : 0;
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (-dy > 110 && -dy > Math.abs(dx)) return decide('super');
+    if (dx > 110) return decide('yes');
+    if (dx < -110) return decide('no');
+    card.style.transition = 'transform .25s';
+    card.style.transform = '';
+    Object.values(stamps).forEach(s => s.style.opacity = 0);
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
+function decide(choice) {
+  const card = $('deck').querySelector('.card.top');
+  if (!card || busy) return;
+  busy = true;
+  const id = card.dataset.id;
+  const fly = { yes: 'translate(150%, 0) rotate(25deg)', no: 'translate(-150%, 0) rotate(-25deg)', super: 'translate(0, -140%)' }[choice];
+  card.querySelector('.stamp.' + choice).style.opacity = 1;
+  card.style.transition = 'transform .3s ease-in';
+  card.style.transform = fly;
+
+  const before = new Set(getMatches().map(a => a.id));
+  S.swipes[me][id] = choice;
+  S.history[me].push(id);
+  save();
+  const isNewMatch = !before.has(id) && getMatches().some(a => a.id === id);
+
+  setTimeout(() => {
+    busy = false;
+    renderSwipe();
+    if (isNewMatch) toast(`💞 It's a match: ${byId(id).t}`);
+  }, 280);
+}
+
+function undo() {
+  const id = S.history[me].pop();
+  if (!id) return;
+  delete S.swipes[me][id];
+  // put it back on top of the deck
+  S.order[me] = [id, ...S.order[me].filter(x => x !== id)];
+  save(); renderSwipe();
+}
+
+function switchPerson(p) {
+  if (p === me) return;
+  me = p;
+  $('coverTitle').textContent = `Hand the phone to ${S.names[p]}`;
+  $('cover').classList.add('show');
+  renderSwipe();
+}
+
+/* Match list */
+const urlCache = new Map();
+async function photoUrl(pid) {
+  if (urlCache.has(pid)) return urlCache.get(pid);
+  const blob = await db.get('photo:' + pid);
+  const url = blob ? URL.createObjectURL(blob) : '';
+  urlCache.set(pid, url);
+  return url;
+}
+
+async function renderMatches() {
+  const list = $('matchList');
+  let matches = getMatches();
+  const tried = a => !!S.journal[a.id]?.tried;
+  if (filter === 'todo') matches = matches.filter(a => !tried(a));
+  if (filter === 'tried') matches = matches.filter(tried);
+  // Not-tried first, then tried ones newest first
+  matches.sort((a, b) => (tried(a) - tried(b)) || ((S.journal[b.id]?.date || '').localeCompare(S.journal[a.id]?.date || '')));
+
+  if (!matches.length) {
+    const someoneUnfinished = remaining(0).length || remaining(1).length;
+    list.innerHTML = `<div class="note"><div class="big">${filter === 'tried' ? '📔' : '💌'}</div>${
+      filter === 'tried' ? 'Nothing ticked as tried yet.<br>Tick the box next to a match once you\'ve done it.'
+      : filter === 'todo' && getMatches().length ? 'You\'ve tried everything on your list. Impressive! 🎉'
+      : someoneUnfinished ? 'No matches yet.<br>Matches appear once you have <b>both</b> swiped on the same activity.'
+      : 'No matches this time. Try adding your own activities in ⚙️ Settings.'}</div>`;
+    return;
+  }
+
+  list.innerHTML = matches.map(a => {
+    const j = S.journal[a.id] || {}, w = whyText(a);
+    const dateTxt = j.tried && j.date ? ` · ${new Date(j.date + 'T00:00').toLocaleDateString()}` : '';
+    return `<div class="match ${j.tried ? 'tried' : ''}" data-id="${a.id}">
+      <div class="emoji">${esc(a.e)}</div>
+      <div class="body"><div class="name">${esc(a.t)}</div>
+        <div class="why ${w.s ? 'super' : ''}">${w.t}${dateTxt}${j.text ? ' · 📝' : ''}</div>
+        ${j.photos?.length ? `<div class="thumbs" data-photos="${j.photos.slice(0, 5).join(',')}"></div>` : ''}
+      </div>
+      <label class="tick" onclick="event.stopPropagation()"><input type="checkbox" data-tick="${a.id}" ${j.tried ? 'checked' : ''}>Tried</label>
+    </div>`;
+  }).join('');
+
+  for (const el of list.querySelectorAll('.thumbs')) {
+    const urls = await Promise.all(el.dataset.photos.split(',').map(photoUrl));
+    el.innerHTML = urls.filter(Boolean).map(u => `<img src="${u}" alt="">`).join('');
+  }
+}
+
+/* ---------------------------------------------------------------
+   6. Journal (tried it + photos + summary)
+---------------------------------------------------------------- */
+let openId = null;
+const journalOf = id => (S.journal[id] ||= { tried: false, date: '', text: '', photos: [] });
+
+function openJournal(id) {
+  openId = id;
+  const a = byId(id), j = journalOf(id);
+  $('jEmoji').textContent = a.e;
+  $('jTitle').textContent = a.t;
+  $('jWhy').innerHTML = whyText(a).t;
+  $('jTried').checked = j.tried;
+  $('jDate').value = j.date;
+  $('jText').value = j.text;
+  $('jSaved').textContent = '';
+  $('jBody').hidden = !j.tried;
+  renderPhotos();
+  $('journal').showModal();
+}
+
+async function renderPhotos() {
+  const j = journalOf(openId);
+  const urls = await Promise.all(j.photos.map(photoUrl));
+  $('jPhotos').innerHTML = j.photos.map((pid, i) =>
+    `<div class="photo"><img src="${urls[i]}" data-big="${pid}" alt="Photo ${i + 1}"><button class="x" data-remove="${pid}" aria-label="Remove photo">✕</button></div>`).join('')
+    + `<div class="add-photo" id="addPhoto"><span class="plus">＋</span>Add photo</div>`;
+}
+
+function setTried(id, on) {
+  const j = journalOf(id);
+  j.tried = on;
+  if (on && !j.date) j.date = new Date().toISOString().slice(0, 10);
+  save();
+}
+
+function flashSaved() {
+  $('jSaved').textContent = 'Saved ✓';
+  clearTimeout(flashSaved._t); flashSaved._t = setTimeout(() => $('jSaved').textContent = '', 1200);
+}
+
+// Shrink photos so they don't fill up the phone's storage
+async function shrinkImage(file, max = 1400) {
+  const img = await new Promise((res, rej) => {
+    const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file);
+  });
+  const scale = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(img.src);
+  return new Promise(res => c.toBlob(res, 'image/jpeg', 0.82));
+}
+
+async function addPhotos(files) {
+  const j = journalOf(openId);
+  for (const f of files) {
+    try {
+      const blob = await shrinkImage(f);
+      const pid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      await db.set('photo:' + pid, blob);
+      j.photos.push(pid);
+    } catch { toast('Could not read one of the photos'); }
+  }
+  await save(); renderPhotos(); flashSaved();
+}
+
+async function removePhoto(pid) {
+  if (!confirm('Remove this photo?')) return;
+  const j = journalOf(openId);
+  j.photos = j.photos.filter(p => p !== pid);
+  await db.del('photo:' + pid);
+  urlCache.delete(pid);
+  await save(); renderPhotos();
+}
+
+/* ---------------------------------------------------------------
+   7. Backup / restore / reset
+---------------------------------------------------------------- */
+const blobToDataUrl = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+
+async function exportBackup() {
+  const photos = {};
+  for (const k of await db.keys()) {
+    if (String(k).startsWith('photo:')) photos[k] = await blobToDataUrl(await db.get(k));
+  }
+  const data = JSON.stringify({ app: 'together', version: 1, state: S, photos });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = `together-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function importBackup(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== 'together' || !data.state) throw new Error();
+    if (!confirm('This replaces everything in the app with the backup. Continue?')) return;
+    await db.clear();
+    for (const [k, url] of Object.entries(data.photos || {})) await db.set(k, await (await fetch(url)).blob());
+    S = { ...fresh(), ...data.state };
+    urlCache.clear();
+    await save();
+    toast('Backup restored');
+    $('settings').close();
+    start();
+  } catch { alert('That file is not a valid backup.'); }
+}
+
+/* ---------------------------------------------------------------
+   8. Buttons & events
+---------------------------------------------------------------- */
+$('startBtn').onclick = () => {
+  const a = $('nameA').value.trim(), b = $('nameB').value.trim();
+  if (!a || !b) return toast('Please enter both names');
+  S.names = [a, b];
+  syncOrders(); save();
+  me = 0;
+  showView('swipe');
+};
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(b.dataset.view));
+$('who').onclick = e => { const b = e.target.closest('button'); if (b) switchPerson(+b.dataset.p); };
+$('coverBtn').onclick = () => $('cover').classList.remove('show');
+$('yesBtn').onclick = () => decide('yes');
+$('noBtn').onclick = () => decide('no');
+$('superBtn').onclick = () => decide('super');
+$('undoBtn').onclick = undo;
+document.addEventListener('keydown', e => {
+  if (!$('view-swipe').classList.contains('active') || document.querySelector('dialog[open]') || $('cover').classList.contains('show')) return;
+  if (e.key === 'ArrowRight') decide('yes');
+  if (e.key === 'ArrowLeft') decide('no');
+  if (e.key === 'ArrowUp') decide('super');
+});
+
+$('filters').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  renderMatches();
+};
+$('matchList').addEventListener('change', e => {
+  const id = e.target.dataset.tick; if (!id) return;
+  setTried(id, e.target.checked);
+  updateBadge();
+  if (e.target.checked) openJournal(id); else renderMatches();
+});
+$('matchList').addEventListener('click', e => {
+  const row = e.target.closest('.match'); if (row) openJournal(row.dataset.id);
+});
+
+$('jTried').onchange = e => { setTried(openId, e.target.checked); $('jBody').hidden = !e.target.checked; $('jDate').value = journalOf(openId).date; };
+$('jDate').onchange = e => { journalOf(openId).date = e.target.value; save(); flashSaved(); };
+$('jText').oninput = e => { journalOf(openId).text = e.target.value; clearTimeout($('jText')._t); $('jText')._t = setTimeout(() => { save(); flashSaved(); }, 400); };
+$('jPhotos').onclick = e => {
+  if (e.target.closest('#addPhoto')) return $('jFile').click();
+  const rm = e.target.closest('[data-remove]'); if (rm) return removePhoto(rm.dataset.remove);
+  const big = e.target.closest('[data-big]');
+  if (big) { $('photoBig').src = big.src; $('photoView').showModal(); }
+};
+$('jFile').onchange = e => { addPhotos([...e.target.files]); e.target.value = ''; };
+const closeJournal = () => { save(); $('journal').close(); };
+$('jDone').onclick = closeJournal;
+$('jClose').onclick = closeJournal;
+$('journal').addEventListener('close', () => { save(); renderMatches(); updateBadge(); });
+$('photoView').onclick = () => $('photoView').close();
+
+$('settingsBtn').onclick = () => { $('sNameA').value = S.names[0]; $('sNameB').value = S.names[1]; $('settings').showModal(); };
+$('sClose').onclick = () => $('settings').close();
+$('settings').addEventListener('close', () => {
+  const a = $('sNameA').value.trim(), b = $('sNameB').value.trim();
+  if (a && b && (a !== S.names[0] || b !== S.names[1]) && S.names[0]) { S.names = [a, b]; save(); renderAll(); }
+});
+$('addCustom').onclick = () => {
+  const t = $('customTitle').value.trim();
+  if (!t) return toast('Type an activity first');
+  S.custom.push({ id: 'custom-' + Date.now().toString(36), e: $('customEmoji').value.trim() || '✨', t, c: 'Your own idea' });
+  // Put it next in both decks so you see it soon
+  syncOrders();
+  const id = S.custom[S.custom.length - 1].id;
+  for (const p of [0, 1]) S.order[p] = [id, ...S.order[p].filter(x => x !== id)];
+  save(); renderAll();
+  $('customTitle').value = ''; $('customEmoji').value = '';
+  toast('Added to both decks');
+};
+$('exportBtn').onclick = exportBackup;
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; };
+$('resetSwipes').onclick = () => {
+  if (!confirm('Clear both people\'s swipes and start swiping again? Journal entries are kept.')) return;
+  S.swipes = [{}, {}]; S.history = [[], []]; S.order = [[], []];
+  syncOrders(); save(); me = 0; renderAll(); $('settings').close(); showView('swipe');
+};
+$('resetAll').onclick = async () => {
+  if (!confirm('Delete EVERYTHING — names, swipes, journal and photos? This cannot be undone.')) return;
+  await db.clear(); urlCache.clear(); S = fresh(); me = 0;
+  $('settings').close(); start();
+};
+
+/* ---------------------------------------------------------------
+   9. Start
+---------------------------------------------------------------- */
+async function start() {
+  try { const saved = await db.get('state'); if (saved) S = { ...fresh(), ...saved }; }
+  catch { toast('Could not load saved data'); }
+  if (!S.names[0]) { $('nameA').value = ''; $('nameB').value = ''; return showView('setup'); }
+  syncOrders();
+  showView('swipe');
+}
+start();
+</script>
+</body>
+</html>
