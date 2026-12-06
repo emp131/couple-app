@@ -12,16 +12,17 @@
     --radius: 20px; --shadow: 0 10px 30px rgba(80, 30, 40, .12);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
   button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-  input, textarea { font: inherit; color: inherit; }
+  input, textarea, select { font: inherit; color: inherit; }
   #app { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
 
   header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 6px; }
   header h1 { margin: 0; font-size: 22px; letter-spacing: -.3px; }
   header h1 span { color: var(--accent); }
-  .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
   .icon-btn:hover { background: var(--line); }
 
   main { flex: 1; padding: 0 18px 90px; }
@@ -33,7 +34,6 @@
   nav button { flex: 1; padding: 10px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--muted); position: relative; }
   nav button .i { font-size: 22px; }
   nav button.active { color: var(--accent); font-weight: 600; }
-  .badge { position: absolute; top: 4px; left: calc(50% + 8px); background: var(--accent); color: #fff; font-size: 11px; border-radius: 10px; padding: 1px 6px; font-weight: 700; }
 
   /* Setup */
   .setup { text-align: center; padding-top: 30px; }
@@ -42,16 +42,17 @@
   .field { display: block; text-align: left; margin: 14px 0; font-size: 14px; color: var(--muted); }
   .field input, .field textarea, .field select { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px; }
   .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
-  .btn { display: inline-block; padding: 13px 22px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 600; font-size: 16px; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 600; font-size: 16px; text-align: center; }
   .btn.full { width: 100%; }
   .btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
   .btn.danger { background: #fff; color: #c62f3f; border: 1.5px solid #f3c7cc; }
+  .btn.small { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
   .btn:disabled { opacity: .5; cursor: default; }
 
-  /* Who is swiping */
-  .who { display: flex; background: #fff; border-radius: 14px; padding: 4px; border: 1.5px solid var(--line); margin: 6px 0 4px; }
-  .who button { flex: 1; padding: 9px; border-radius: 10px; font-weight: 600; color: var(--muted); }
-  .who button.active { background: var(--accent); color: #fff; }
+  /* Mode switch */
+  .modes { display: flex; background: #fff; border-radius: 14px; padding: 4px; border: 1.5px solid var(--line); margin: 6px 0 4px; }
+  .modes button { flex: 1; padding: 9px; border-radius: 10px; font-weight: 600; color: var(--muted); }
+  .modes button.active { background: var(--accent); color: #fff; }
   .progress { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0 10px; }
 
   /* Card deck */
@@ -78,33 +79,49 @@
   .round.yes { color: var(--yes); }
   .round.super { color: var(--super); }
   .round:disabled { opacity: .35; }
-  .hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.4; }
 
-  /* Pass the phone cover */
-  .cover { position: fixed; inset: 0; background: var(--accent); color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; z-index: 50; }
-  .cover.show { display: flex; }
-  .cover .big { font-size: 70px; }
-  .cover h2 { margin: 14px 0 6px; font-size: 26px; }
-  .cover p { opacity: .9; margin: 0 0 26px; }
-  .cover .btn { background: #fff; color: var(--accent); }
+  /* People + match lists */
+  .group-title { font-weight: 700; font-size: 15px; margin: 18px 0 8px; }
+  .group-title:first-child { margin-top: 8px; }
+  .person, .match { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(80,30,40,.06); cursor: pointer; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: #ffe1e6; color: var(--accent); font-weight: 700; font-size: 18px; display: grid; place-items: center; flex-shrink: 0; }
+  .person .body, .match .body { flex: 1; min-width: 0; }
+  .person .name, .match .name { font-weight: 600; }
+  .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .person .arrow { color: var(--muted); font-size: 20px; }
+  .invite { background: #fff; border: 2px dashed #f2c9cf; border-radius: 16px; padding: 16px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
+  .invite .btn { margin-top: 10px; }
 
-  /* Matches */
-  .filters { display: flex; gap: 8px; margin: 8px 0 14px; }
+  .list-head { display: flex; align-items: center; gap: 8px; margin: 4px 0 4px -8px; }
+  .list-head h2 { margin: 0; font-size: 19px; }
+  .filters { display: flex; gap: 8px; margin: 10px 0 14px; }
   .filters button { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-size: 14px; color: var(--muted); }
   .filters button.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  .match { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(80,30,40,.06); cursor: pointer; }
   .match .emoji { font-size: 34px; width: 44px; text-align: center; flex-shrink: 0; }
-  .match .body { flex: 1; min-width: 0; }
-  .match .name { font-weight: 600; }
-  .match .why { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
   .match .why.super { color: #b27b00; }
   .match .thumbs { display: flex; gap: 4px; margin-top: 6px; }
   .match .thumbs img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; }
   .match.tried .name { color: var(--muted); }
   .tick { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); flex-shrink: 0; }
   .tick input { width: 24px; height: 24px; accent-color: var(--yes); cursor: pointer; margin: 0; }
-  .note { color: var(--muted); text-align: center; padding: 40px 10px; line-height: 1.5; }
+  .note { color: var(--muted); text-align: center; padding: 30px 10px; line-height: 1.5; }
   .note .big { font-size: 50px; }
+  .update-box { margin-top: 18px; padding: 14px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .update-box .btn { margin-top: 10px; }
+
+  /* Journal */
+  .entry { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(80,30,40,.06); cursor: pointer; }
+  .entry-top { display: flex; align-items: center; gap: 10px; }
+  .entry-top .emoji { font-size: 30px; }
+  .entry-top .name { font-weight: 600; }
+  .entry .text { font-size: 14px; margin-top: 8px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .entry .pics { display: flex; gap: 6px; margin-top: 10px; overflow: hidden; }
+  .entry .pics img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chips button, .chips span { padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; color: var(--muted); }
+  .chips .on { border-color: var(--yes); background: #f2fbf6; color: #17734a; font-weight: 600; }
+  .link-btn { color: var(--muted); font-size: 14px; text-decoration: underline; padding: 6px 0; }
 
   /* Dialogs */
   dialog { border: none; border-radius: 22px; padding: 0; width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 40px); box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--ink); }
@@ -129,9 +146,13 @@
   .small-muted { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 4px 0 10px; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; min-width: 0; }
+  .plain-input { padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 16px; background: #fff; }
+  .link-box { width: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); background: #faf6f4; }
+  .person-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .person-row:last-child { border-bottom: none; }
   #photoView { background: #000; width: auto; max-width: 96vw; }
   #photoView img { display: block; max-width: 96vw; max-height: 90vh; }
-  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 60; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 60; max-width: calc(100vw - 30px); text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
@@ -148,16 +169,18 @@
       <div class="setup">
         <div class="big">💞</div>
         <h2>Find things you both want to do</h2>
-        <p>Each of you swipes through activities.<br>Right = yes, left = no, star = “I really want this!”.<br>Things you both like show up in your matches.</p>
-        <label class="field">First person's name<input id="nameA" maxlength="20" autocomplete="off" placeholder="e.g. Alex"></label>
-        <label class="field">Second person's name<input id="nameB" maxlength="20" autocomplete="off" placeholder="e.g. Sam"></label>
+        <p>Swipe through activities: right = yes, left = no, star = “I really want this!”.<br>Then send your link to your partner or friends and see what you both like.</p>
+        <label class="field">Your name<input id="nameMe" maxlength="20" autocomplete="off" placeholder="e.g. Alex"></label>
         <button class="btn full" id="startBtn">Let's start</button>
       </div>
     </section>
 
     <!-- Swiping -->
     <section class="view" id="view-swipe">
-      <div class="who" id="who"></div>
+      <div class="modes" id="modes">
+        <button data-mode="couple">💞 Couple</button>
+        <button data-mode="friend">👯 Friends</button>
+      </div>
       <div class="progress" id="progress"></div>
       <div class="deck" id="deck"></div>
       <div class="actions">
@@ -166,32 +189,47 @@
         <button class="round super" id="superBtn" aria-label="Super like" title="Super like (↑)">★</button>
         <button class="round yes" id="yesBtn" aria-label="Yes" title="Yes (→)">♥</button>
       </div>
-      <div class="hint">Drag the card, or use the buttons · ★ shows it as a match even if your partner says no</div>
+      <div class="hint" id="hint"></div>
     </section>
 
-    <!-- Matches -->
-    <section class="view" id="view-matches">
+    <!-- Partner + friends -->
+    <section class="view" id="view-people">
+      <div class="group-title">💞 Your partner</div>
+      <div id="partnerBox"></div>
+      <div class="group-title">👯 Your friends</div>
+      <div id="friendsBox"></div>
+    </section>
+
+    <!-- Match list with one person -->
+    <section class="view" id="view-list">
+      <div class="list-head">
+        <button class="icon-btn" id="backBtn" aria-label="Back">←</button>
+        <div><h2 id="listTitle"></h2><div class="sub" id="listSub"></div></div>
+      </div>
       <div class="filters" id="filters">
         <button data-f="all" class="active">All</button>
         <button data-f="todo">To try</button>
         <button data-f="tried">Tried ✓</button>
       </div>
       <div id="matchList"></div>
+      <div class="update-box" id="updateBox"></div>
+    </section>
+
+    <!-- Journal: everything you've tried, one for your relationship, one for all friends -->
+    <section class="view" id="view-journal">
+      <div class="modes" id="journalModes">
+        <button data-mode="couple">💞 Relationship</button>
+        <button data-mode="friend">👯 Friends</button>
+      </div>
+      <div id="entryList" style="margin-top:14px"></div>
     </section>
   </main>
 
   <nav><div class="inner">
     <button data-view="swipe" class="active"><span class="i">🃏</span>Swipe</button>
-    <button data-view="matches"><span class="i">💞</span>Matches<span class="badge" id="matchBadge" hidden></span></button>
+    <button data-view="people"><span class="i">💞</span>Matches</button>
+    <button data-view="journal"><span class="i">📔</span>Journal</button>
   </div></nav>
-</div>
-
-<!-- "Pass the phone" cover so you don't peek at each other's answers -->
-<div class="cover" id="cover">
-  <div class="big">📱</div>
-  <h2 id="coverTitle"></h2>
-  <p>No peeking at each other's answers!</p>
-  <button class="btn" id="coverBtn">I'm ready</button>
 </div>
 
 <!-- Journal entry -->
@@ -202,17 +240,51 @@
       <h2 id="jTitle"></h2>
       <button class="icon-btn" id="jClose" aria-label="Close">✕</button>
     </div>
-    <div class="small-muted" id="jWhy"></div>
-    <label class="switch"><input type="checkbox" id="jTried"> We tried it!</label>
-    <div class="journal-body" id="jBody">
-      <label class="field">When?<input type="date" id="jDate"></label>
-      <div class="field" style="margin-bottom:4px">Photos</div>
-      <div class="photos" id="jPhotos"></div>
-      <input type="file" id="jFile" accept="image/*" multiple hidden>
-      <label class="field">How was it?<textarea id="jText" rows="5" maxlength="2000" placeholder="What did you do, what was the best part, would you do it again?"></textarea></label>
-      <div class="saved" id="jSaved"></div>
-    </div>
+    <div class="field" style="margin:4px 0 0">Who was there?</div>
+    <div class="chips" id="jWho"></div>
+    <label class="field">When?<input type="date" id="jDate"></label>
+    <div class="field" style="margin-bottom:4px">Photos</div>
+    <div class="photos" id="jPhotos"></div>
+    <input type="file" id="jFile" accept="image/*" multiple hidden>
+    <label class="field">How was it?<textarea id="jText" rows="5" maxlength="2000" placeholder="What did you do, what was the best part, would you do it again?"></textarea></label>
+    <div class="saved" id="jSaved"></div>
     <div class="dlg-foot"><button class="btn" id="jDone">Done</button></div>
+    <div class="row" style="margin-top:6px">
+      <button class="link-btn" id="jAgain" style="text-align:left">＋ We did it again</button>
+      <button class="link-btn" id="jDelete" style="text-align:right">Delete entry</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Share my link -->
+<dialog id="share">
+  <div class="dlg">
+    <div class="dlg-head"><div class="emoji" id="shEmoji"></div><h2 id="shTitle"></h2><button class="icon-btn" id="shClose" aria-label="Close">✕</button></div>
+    <p class="small-muted" id="shText"></p>
+    <input class="link-box" id="shLink" readonly>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="shShare">Send link</button>
+      <button class="btn ghost" id="shCopy">Copy link</button>
+    </div>
+    <p class="small-muted" id="shNote" style="margin-top:14px"></p>
+  </div>
+</dialog>
+
+<!-- Yes/no question -->
+<dialog id="ask">
+  <div class="dlg">
+    <div class="dlg-head"><div class="emoji" id="askEmoji"></div><h2 id="askTitle"></h2></div>
+    <p class="small-muted" id="askText"></p>
+    <div class="dlg-foot"><button class="btn ghost" id="askNo">Not now</button><button class="btn" id="askYes"></button></div>
+  </div>
+</dialog>
+
+<!-- Moving old one-phone data -->
+<dialog id="migrate">
+  <div class="dlg">
+    <div class="dlg-head"><div class="emoji">✨</div><h2>The app got an update</h2></div>
+    <p class="small-muted">Now everyone uses the app on their own phone, and you can add friends too. Your answers and journal are kept.<br><br><b>Who is using this phone?</b></p>
+    <div class="row" id="migrateBtns"></div>
   </div>
 </dialog>
 
@@ -221,19 +293,23 @@
   <div class="dlg">
     <div class="dlg-head"><div class="emoji">⚙️</div><h2>Settings</h2><button class="icon-btn" id="sClose" aria-label="Close">✕</button></div>
 
-    <div class="section-title">Names</div>
-    <div class="row">
-      <label class="field">Person 1<input id="sNameA" maxlength="20"></label>
-      <label class="field">Person 2<input id="sNameB" maxlength="20"></label>
-    </div>
+    <label class="field">Your name<input id="sName" maxlength="20"></label>
+
+    <div class="section-title">Your partner and friends</div>
+    <div id="peopleList"></div>
 
     <div class="section-title">Add your own activity</div>
-    <div class="small-muted">It goes into both of your decks.</div>
+    <div class="small-muted">It shows up in your deck. When you send your link, it shows up in theirs too.</div>
     <div class="row">
-      <input id="customEmoji" maxlength="4" placeholder="🙂" style="flex:0 0 60px;padding:12px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-size:18px">
-      <input id="customTitle" maxlength="60" placeholder="e.g. Visit Grandma's village" style="padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px">
+      <input class="plain-input" id="customEmoji" maxlength="4" placeholder="🙂" style="flex:0 0 60px;text-align:center;font-size:18px">
+      <input class="plain-input" id="customTitle" maxlength="60" placeholder="e.g. Visit Grandma's village">
     </div>
-    <label class="field">Category<select id="customCat"></select></label>
+    <div class="row">
+      <label class="field">Category<select id="customCat"></select></label>
+      <label class="field">Show in<select id="customMode">
+        <option value="b">Both modes</option><option value="c">Couple only</option><option value="f">Friends only</option>
+      </select></label>
+    </div>
     <button class="btn ghost full" id="addCustom">Add activity</button>
 
     <div class="section-title">Backup</div>
@@ -246,10 +322,10 @@
 
     <div class="section-title">Start over</div>
     <div class="row">
-      <button class="btn danger" id="resetSwipes">Redo all swipes</button>
+      <button class="btn danger" id="resetSwipes">Redo my swipes</button>
       <button class="btn danger" id="resetAll">Delete everything</button>
     </div>
-    <div class="small-muted" style="margin-top:8px">“Redo all swipes” keeps your journal entries.</div>
+    <div class="small-muted" style="margin-top:8px">“Redo my swipes” clears your answers in the mode you're in now. Journal entries are kept.</div>
   </div>
 </dialog>
 
@@ -258,8 +334,13 @@
 
 <script>
 /* ---------------------------------------------------------------
-   1. The activity list. Add or remove lines here to change the deck.
-   Format: [emoji, title, category]
+   1. The activity list.
+   Format: [emoji, title, category, mode]
+   mode: 'c' = couple only, 'f' = friends only, left out = both modes.
+   (Romance and the COUPLE_ONLY titles below are couple only.)
+
+   IMPORTANT: only ADD new lines at the END. Never delete or reorder
+   lines — the share links use each activity's position in this list.
 ---------------------------------------------------------------- */
 const ACTIVITY_LIST = [
   ['🥾','Go hiking','Outdoors'], ['⛺','Go camping under the stars','Outdoors'], ['🧺','Have a picnic in the park','Outdoors'],
@@ -369,12 +450,32 @@ const ACTIVITY_LIST = [
   ['📸','Do a couples photo shoot','Romance'], ['🏨','Stay one night in a fancy hotel','Romance'], ['🎀','Plan surprise dates for each other','Romance'],
   ['🌃','Have drinks at a rooftop bar','Romance'], ['✅','Have a “yes day” for each other','Romance'], ['🚡','Ride a cable car at sunset','Romance'],
   ['🗂️','Look through old photos together','Romance'], ['🥂','Have a candlelit dinner at home','Romance'],
+
+  // --- Friend-mode ideas (added 2026-12-06) ---
+  ['🛏️','Have a sleepover','At home','f'], ['🗺️','Plan a trip with the whole group','Travel & adventure','f'],
+  ['🏋️‍♀️','Be gym buddies','Active','f'], ['🎉','Have a girls’ or guys’ night out','Social','f'],
+  ['📦','Help each other move house','Social','f'], ['💻','Have a work or study session together','Learning','f'],
+  ['📚','Start a book club','Learning','f'], ['🦃','Host a Friendsgiving dinner','Food & drink','f'],
+  ['🕹️','Have a gaming party','At home','f'], ['⚽','Play a team sport together','Active','f'],
+  ['👗','Have a clothes swap','Social','f'], ['🎊','Plan a surprise for another friend','Social','f'],
+  ['🚐','Go on a group road trip','Travel & adventure','f'], ['🎂','Throw a joint birthday party','Social','f'],
+  ['🏃‍♀️','Start a running group','Active','f'], ['🎯','Play laser tag or paintball','Active'],
 ];
+// Activities that only make sense for couples (besides the Romance category)
+const COUPLE_ONLY = new Set([
+  'Have breakfast in bed', 'Get a couples massage', 'Go on a double date', 'Start a weekly check-in talk',
+  'Make a vision board for your future', 'Visit family together', 'Have a lazy Sunday with no plans', 'Redecorate a room together',
+]);
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const BUILT_IN = ACTIVITY_LIST.map(([e, t, c]) => ({ id: slug(t), e, t, c }));
+const BUILT_IN = ACTIVITY_LIST.map(([e, t, c, m]) => ({
+  id: slug(t), e, t, c, m: m || (c === 'Romance' || COUPLE_ONLY.has(t) ? 'c' : 'b'),
+}));
+const BUILT_IN_MAP = new Map(BUILT_IN.map(a => [a.id, a]));
 const CATEGORIES = [...new Set(BUILT_IN.map(a => a.c))];
-document.getElementById('customCat').innerHTML = '<option value="">Choose a category…</option>'
-  + CATEGORIES.map(c => `<option>${c}</option>`).join('');
+const MODES = {
+  couple: { key: 'c', label: 'Couple', icon: '💞' },
+  friend: { key: 'f', label: 'Friends', icon: '👯' },
+};
 
 /* ---------------------------------------------------------------
    2. Saving data in the browser (IndexedDB — has room for photos)
@@ -406,110 +507,264 @@ const db = {
 };
 
 /* ---------------------------------------------------------------
-   3. App state
-   swipes[person][activityId] = 'yes' | 'no' | 'super'
-   journal[activityId] = { tried, date, text, photos: [photoId] }
+   3. App state (everything about the person using this phone)
+   swipes[mode][activityId] = 'yes' | 'no' | 'super'
+   partner / friends: { id, name, swipes, updated } — their answers from their link
+   entries: the journal — one entry per time you did something:
+     { id, mode, aid (activity id), e, t (activity emoji + title), with: [personIds], names: {id: name}, date, text, photos }
+   All couple entries together = relationship journal, all friend entries together = friends journal.
 ---------------------------------------------------------------- */
-const fresh = () => ({ names: ['', ''], swipes: [{}, {}], order: [[], []], history: [[], []], custom: [], journal: {} });
+const fresh = () => ({
+  v: 2, me: null, mode: 'couple', journalMode: 'couple',
+  swipes: { couple: {}, friend: {} }, order: { couple: [], friend: [] }, history: { couple: [], friend: [] },
+  custom: [], partner: null, friends: [], entries: [],
+});
 let S = fresh();
-let me = 0;          // whose turn it is to swipe (0 or 1)
+let busy = false;        // true while a card is flying away
 let filter = 'all';
-let busy = false;    // true while a card is flying away
+let listPerson = null;   // whose match list is open
+let pendingLink = null;  // a share link that was opened before setup was done
 
 const save = () => db.set('state', S);
-const allActivities = () => [...BUILT_IN, ...S.custom];
-const byId = id => allActivities().find(a => a.id === id);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const inMode = (a, mode) => a.m === 'b' || a.m === MODES[mode].key;
+const activities = mode => [...BUILT_IN, ...S.custom].filter(a => inMode(a, mode));
+const byId = id => BUILT_IN_MAP.get(id) || S.custom.find(a => a.id === id);
+const modeOf = p => (S.partner && p === S.partner) ? 'couple' : 'friend';
+const peopleIn = mode => mode === 'couple' ? (S.partner ? [S.partner] : []) : S.friends;
+const findPerson = (id, mode) => peopleIn(mode).find(p => p.id === id);
+const nameOf = id => [S.partner, ...S.friends].find(p => p && p.id === id)?.name || 'a friend';
 
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2000);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400);
 }
 
-// Make sure each person's shuffled deck contains every activity (e.g. after new ones are added).
+// Make sure each mode's shuffled deck contains every activity of that mode.
 function syncOrders() {
-  const ids = allActivities().map(a => a.id);
-  for (const p of [0, 1]) {
-    const have = new Set(S.order[p]);
-    const missing = shuffle(ids.filter(id => !have.has(id)));
-    S.order[p] = [...S.order[p].filter(id => ids.includes(id)), ...missing];
+  for (const mode of ['couple', 'friend']) {
+    const ids = activities(mode).map(a => a.id), set = new Set(ids), have = new Set(S.order[mode]);
+    S.order[mode] = [...S.order[mode].filter(id => set.has(id)), ...shuffle(ids.filter(id => !have.has(id)))];
   }
 }
+const remaining = mode => S.order[mode].filter(id => !S.swipes[mode][id]);
 
 /* ---------------------------------------------------------------
    4. Matches
-   A match = both have answered, and either both said yes/super,
-   or at least one of them gave a super like.
+   Couple mode: both said yes/super, OR either one gave a super like.
+   Friend mode: both said yes/super (a super like only adds a star).
 ---------------------------------------------------------------- */
-function getMatches() {
-  return allActivities().filter(a => {
-    const x = S.swipes[0][a.id], y = S.swipes[1][a.id];
-    if (!x || !y) return false;
-    return (x !== 'no' && y !== 'no') || x === 'super' || y === 'super';
-  });
+function isMatch(mode, x, y) {
+  if (!x || !y) return false;
+  if (x !== 'no' && y !== 'no') return true;
+  return mode === 'couple' && (x === 'super' || y === 'super');
 }
-function whyText(a) {
-  const x = S.swipes[0][a.id], y = S.swipes[1][a.id], [A, B] = S.names.map(esc);
-  if (x === 'super' && y === 'super') return { t: '⭐ You both super-liked this!', s: true };
-  if (x === 'super' && y === 'no') return { t: `⭐ ${A} really wants to do this`, s: true };
-  if (y === 'super' && x === 'no') return { t: `⭐ ${B} really wants to do this`, s: true };
-  if (x === 'super') return { t: `You both said yes · ⭐ from ${A}`, s: false };
-  if (y === 'super') return { t: `You both said yes · ⭐ from ${B}`, s: false };
-  return { t: 'You both said yes', s: false };
+function matchesWith(p) {
+  const mode = modeOf(p);
+  return activities(mode).filter(a => isMatch(mode, S.swipes[mode][a.id], p.swipes[a.id]));
+}
+function whyText(a, p) {
+  const mode = modeOf(p), x = S.swipes[mode][a.id], y = p.swipes[a.id], N = esc(p.name);
+  const star = x === 'super' || y === 'super';
+  if (x === 'super' && y === 'super') return { t: mode === 'couple' ? '⭐ You both super-liked this!' : '⭐ You’re both super excited about this!', star };
+  if (x === 'super' && y === 'no') return { t: '⭐ You really want to do this', star };
+  if (y === 'super' && x === 'no') return { t: `⭐ ${N} really wants to do this`, star };
+  if (x === 'super') return { t: 'You both said yes · ⭐ from you', star };
+  if (y === 'super') return { t: `You both said yes · ⭐ from ${N}`, star };
+  return { t: 'You both said yes', star };
+}
+// Journal entries for an activity that this person was part of (newest first)
+const entriesFor = (p, aid) => S.entries
+  .filter(e => e.mode === modeOf(p) && e.aid === aid && e.with.includes(p.id))
+  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+const isTried = (p, aid) => entriesFor(p, aid).length > 0;
+const today = () => new Date().toISOString().slice(0, 10);
+function newEntry(mode, aid, withIds) {
+  const a = byId(aid) || S.entries.find(x => x.aid === aid) || { e: '✨', t: '' };
+  const e = { id: rid(), mode, aid, e: a.e, t: a.t, with: [...withIds], names: {}, date: today(), text: '', photos: [] };
+  for (const id of e.with) e.names[id] = findPerson(id, mode)?.name || '';
+  S.entries.push(e);
+  return e;
+}
+// Names stay in the entry, so memories keep the name even after someone is removed
+const personName = (e, id) => findPerson(id, e.mode)?.name || e.names?.[id] || 'someone';
+const whoText = e => e.with.length ? 'with ' + e.with.map(id => personName(e, id)).join(', ') : '';
+const hasContent = e => !!(e.text || e.photos.length);
+
+/* ---------------------------------------------------------------
+   5. Share links
+   A link holds your answers for ONE mode, packed small:
+   one letter per built-in activity (y = yes, n = no, s = super, - = not yet)
+---------------------------------------------------------------- */
+const CODE = { yes: 'y', no: 'n', super: 's' }, DECODE = { y: 'yes', n: 'no', s: 'super' };
+const appUrl = () => location.protocol === 'file:' ? 'https://emp131.github.io/couple-app/' : location.origin + location.pathname;
+
+function packSwipes(sw) {
+  const b = BUILT_IN.map(a => CODE[sw[a.id]] || '-').join('').replace(/-+$/, '');
+  const c = {};
+  for (const [id, v] of Object.entries(sw)) if (!BUILT_IN_MAP.has(id) && CODE[v]) c[id] = CODE[v];
+  return { b, c };
+}
+function unpackSwipes(p) {
+  const sw = {};
+  [...String(p.b || '')].forEach((ch, i) => { if (DECODE[ch] && BUILT_IN[i]) sw[BUILT_IN[i].id] = DECODE[ch]; });
+  for (const [id, ch] of Object.entries(p.c || {})) if (DECODE[ch]) sw[String(id).slice(0, 40)] = DECODE[ch];
+  return sw;
+}
+function myPayload(mode) {
+  return {
+    a: 'tg', v: 2, m: MODES[mode].key, id: S.me.id, n: S.me.name, ...packSwipes(S.swipes[mode]),
+    i: S.custom.filter(a => !a.by && inMode(a, mode)).map(a => [a.id, a.e, a.t, a.c]),
+  };
+}
+const streamBytes = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function encodeLink(obj) {
+  let bytes = new TextEncoder().encode(JSON.stringify(obj)), p = 'p';
+  if (window.CompressionStream) { bytes = await streamBytes(bytes, new CompressionStream('deflate')); p = 'z'; }
+  let s = ''; bytes.forEach(x => s += String.fromCharCode(x));
+  return appUrl() + '#join=' + p + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function decodeLink(code) {
+  let b64 = code.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  let bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  if (code[0] === 'z') bytes = await streamBytes(bytes, new DecompressionStream('deflate'));
+  const p = JSON.parse(new TextDecoder().decode(bytes));
+  if (!p || p.a !== 'tg') throw new Error('not ours');
+  return p;
+}
+
+// Put someone's answers (from their link) into their person record
+function applyPayload(person, p, mode) {
+  person.name = String(p.n || person.name || 'Someone').slice(0, 20);
+  person.swipes = unpackSwipes(p);
+  person.updated = Date.now();
+  const newIds = [];
+  for (const it of Array.isArray(p.i) ? p.i : []) {
+    if (!Array.isArray(it)) continue;
+    const [id, e, t, c] = it.map(x => String(x ?? ''));
+    if (!id || !t || S.custom.some(a => a.id === id.slice(0, 40))) continue;
+    S.custom.push({ id: id.slice(0, 40), e: e.slice(0, 8) || '✨', t: t.slice(0, 80), c: c.slice(0, 30), m: MODES[mode].key, by: person.id });
+    newIds.push(id.slice(0, 40));
+  }
+  syncOrders();
+  // Their own ideas go to the front of your deck so you see them soon
+  S.order[mode] = [...newIds, ...S.order[mode].filter(id => !newIds.includes(id))];
+}
+
+async function handleLink(code) {
+  let p;
+  try { p = await decodeLink(code); }
+  catch { return alert('This link doesn’t work. Ask for a new one, or update your browser.'); }
+  if (p.t === 'move') p = p.from;           // a "moved from the old version" link
+  if (!p || typeof p.id !== 'string') return alert('This link doesn’t work. Ask for a new one.');
+  if (p.id === S.me.id) return toast('That’s your own link 🙂');
+
+  const mode = p.m === 'c' ? 'couple' : 'friend', name = esc(String(p.n || 'Someone').slice(0, 20));
+  const existing = findPerson(p.id, mode);
+  if (existing) {
+    applyPayload(existing, p, mode); await save();
+    toast(`Updated ${existing.name}’s answers`);
+    return openList(existing);
+  }
+  if (mode === 'couple' && S.partner) {
+    return ask({ emoji: '💞', title: 'You already have a partner connected', yes: 'OK', noButton: false,
+      text: `You're connected with ${esc(S.partner.name)}. You can only have one partner at a time. To connect with ${name} instead, remove ${esc(S.partner.name)} in ⚙️ Settings first.` });
+  }
+  const ok = await ask(mode === 'couple'
+    ? { emoji: '💞', title: `Connect with ${name} as your partner?`, yes: 'Connect', text: `You'll see the couple activities you both want to do.` }
+    : { emoji: '👯', title: `Add ${name} as a friend?`, yes: 'Add friend', text: `You'll see the friend activities you both want to do.` });
+  if (!ok) return;
+  const person = { id: p.id.slice(0, 40), name: '', swipes: {}, updated: 0 };
+  if (mode === 'couple') S.partner = person; else S.friends.push(person);
+  applyPayload(person, p, mode); await save();
+  openList(person);
+  openShare(mode, { title: `Now send ${person.name} your link`, text: `So ${esc(person.name)} sees your matches too.` });
 }
 
 /* ---------------------------------------------------------------
-   5. Screens
+   6. Small dialogs
+---------------------------------------------------------------- */
+function ask({ emoji, title, text, yes, noButton = true }) {
+  $('askEmoji').textContent = emoji; $('askTitle').innerHTML = title; $('askText').innerHTML = text;
+  $('askYes').textContent = yes; $('askNo').hidden = !noButton;
+  $('ask').showModal();
+  return new Promise(res => {
+    const done = v => { $('ask').close(); $('askYes').onclick = $('askNo').onclick = null; res(v); };
+    $('askYes').onclick = () => done(true);
+    $('askNo').onclick = () => done(false);
+    $('ask').oncancel = () => done(false);
+  });
+}
+
+async function openShare(mode, { title, text, payload } = {}) {
+  const link = await encodeLink(payload || myPayload(mode));
+  const forWho = mode === 'couple' ? 'your partner' : 'your friends';
+  $('shEmoji').textContent = MODES[mode].icon;
+  $('shTitle').textContent = title || (mode === 'couple' ? 'Connect with your partner' : 'Add friends');
+  $('shText').innerHTML = text || `Send this link to ${forWho}. When they open it, you're connected. They send their link back, and you both see your matches.`;
+  $('shLink').value = link;
+  $('shNote').innerHTML = `🔒 The link holds your ${mode === 'couple' ? 'couple' : 'friend'}-mode answers (also your “no”s), so only send it to people you trust.<br>🔄 Swiped more later? Send a new link so they see your newest answers.`;
+  $('shShare').hidden = !navigator.share;
+  $('shShare').onclick = () => navigator.share({
+    title: 'Together',
+    text: mode === 'couple' ? `${S.me.name} wants to find things to do together with you 💞` : `${S.me.name} wants to find things to do with you 👯`,
+    url: link,
+  }).catch(() => {});
+  $('share').showModal();
+}
+$('shCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('shLink').value); }
+  catch { $('shLink').select(); document.execCommand('copy'); }
+  toast('Link copied — paste it into a chat');
+};
+$('shClose').onclick = () => $('share').close();
+
+/* ---------------------------------------------------------------
+   7. Screens
 ---------------------------------------------------------------- */
 function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  const tab = name === 'list' ? 'people' : name;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === tab));
   document.querySelector('nav').style.display = name === 'setup' ? 'none' : '';
   if (name === 'swipe') renderSwipe();
-  if (name === 'matches') renderMatches();
+  if (name === 'people') renderPeople();
+  if (name === 'list') renderList();
+  if (name === 'journal') renderJournal();
+  window.scrollTo(0, 0);
 }
-
-function renderAll() {
-  renderSwipe();
-  renderMatches();
-}
-
-function remaining(p) { return S.order[p].filter(id => !S.swipes[p][id]); }
 
 function renderSwipe() {
-  $('who').innerHTML = S.names.map((n, i) =>
-    `<button data-p="${i}" class="${i === me ? 'active' : ''}">${esc(n)}</button>`).join('');
-  const total = allActivities().length;
-  const done = total - remaining(me).length;
-  $('progress').textContent = `${esc(S.names[me])} has answered ${done} of ${total}`;
+  const mode = S.mode;
+  $('modes').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const total = activities(mode).length, left = remaining(mode);
+  $('progress').textContent = `You've answered ${total - left.length} of ${total}`;
+  $('hint').innerHTML = mode === 'couple'
+    ? 'Drag the card or use the buttons<br>★ = “I really want this” — it goes on your list even if your partner said no'
+    : 'Drag the card or use the buttons<br>★ = “I’m super excited” — shows with a star when a friend also said yes';
 
-  const left = remaining(me);
   const deck = $('deck');
   if (!left.length) {
-    const other = 1 - me, otherLeft = remaining(other).length;
-    deck.innerHTML = `<div class="empty"><div class="big">🎉</div><b>All done, ${esc(S.names[me])}!</b>
-      <p>${otherLeft ? `Now hand the phone to ${esc(S.names[other])} — they have ${otherLeft} left.` : 'You have both finished. Check your matches!'}</p></div>`;
+    deck.innerHTML = `<div class="empty"><div class="big">🎉</div><b>All done!</b>
+      <p>Send your link to ${mode === 'couple' ? 'your partner' : 'your friends'} so they can see your matches.</p>
+      <button class="btn" id="deckShare">Send my link</button></div>`;
+    $('deckShare').onclick = () => openShare(mode);
   } else {
     deck.innerHTML = left.slice(0, 2).reverse().map((id, i, arr) => {
       const a = byId(id), top = i === arr.length - 1;
-      return `<div class="card ${top ? 'top' : 'behind'}" data-id="${a.id}">
+      const chip = [a.c, a.by ? `from ${nameOf(a.by)}` : ''].filter(Boolean).join(' · ');
+      return `<div class="card ${top ? 'top' : 'behind'}" data-id="${esc(a.id)}">
         <div class="stamp yes">YES</div><div class="stamp no">NOPE</div><div class="stamp super">★ SUPER</div>
-        <div class="emoji">${esc(a.e)}</div><div class="title">${esc(a.t)}</div>${a.c ? `<div class="chip">${esc(a.c)}</div>` : ''}</div>`;
+        <div class="emoji">${esc(a.e)}</div><div class="title">${esc(a.t)}</div>${chip ? `<div class="chip">${esc(chip)}</div>` : ''}</div>`;
     }).join('');
     attachDrag(deck.querySelector('.card.top'));
   }
-  const noCards = !left.length;
-  ['noBtn', 'yesBtn', 'superBtn'].forEach(b => $(b).disabled = noCards);
-  $('undoBtn').disabled = !S.history[me].length;
-  updateBadge();
-}
-
-function updateBadge() {
-  const n = getMatches().filter(a => !S.journal[a.id]?.tried).length;
-  $('matchBadge').hidden = !n;
-  $('matchBadge').textContent = n;
+  ['noBtn', 'yesBtn', 'superBtn'].forEach(b => $(b).disabled = !left.length);
+  $('undoBtn').disabled = !S.history[mode].length;
 }
 
 /* Dragging a card with mouse or finger */
@@ -550,43 +805,59 @@ function decide(choice) {
   const card = $('deck').querySelector('.card.top');
   if (!card || busy) return;
   busy = true;
-  const id = card.dataset.id;
+  const id = card.dataset.id, mode = S.mode;
   const fly = { yes: 'translate(150%, 0) rotate(25deg)', no: 'translate(-150%, 0) rotate(-25deg)', super: 'translate(0, -140%)' }[choice];
   card.querySelector('.stamp.' + choice).style.opacity = 1;
   card.style.transition = 'transform .3s ease-in';
   card.style.transform = fly;
 
-  const before = new Set(getMatches().map(a => a.id));
-  S.swipes[me][id] = choice;
-  S.history[me].push(id);
+  S.swipes[mode][id] = choice;
+  S.history[mode].push(id);
   save();
-  const isNewMatch = !before.has(id) && getMatches().some(a => a.id === id);
+  const matched = peopleIn(mode).filter(p => isMatch(mode, choice, p.swipes[id]));
 
   setTimeout(() => {
     busy = false;
     renderSwipe();
-    if (isNewMatch) toast(`💞 It's a match: ${byId(id).t}`);
+    if (matched.length === 1) toast(`${MODES[mode].icon} Match with ${matched[0].name}: ${byId(id).t}`);
+    if (matched.length > 1) toast(`👯 Match with ${matched.length} friends: ${byId(id).t}`);
   }, 280);
 }
 
 function undo() {
-  const id = S.history[me].pop();
+  const mode = S.mode, id = S.history[mode].pop();
   if (!id) return;
-  delete S.swipes[me][id];
-  // put it back on top of the deck
-  S.order[me] = [id, ...S.order[me].filter(x => x !== id)];
+  delete S.swipes[mode][id];
+  S.order[mode] = [id, ...S.order[mode].filter(x => x !== id)];   // back on top of the deck
   save(); renderSwipe();
 }
 
-function switchPerson(p) {
-  if (p === me) return;
-  me = p;
-  $('coverTitle').textContent = `Hand the phone to ${S.names[p]}`;
-  $('cover').classList.add('show');
-  renderSwipe();
+/* Partner + friends overview */
+function personCard(p) {
+  const m = matchesWith(p), tried = m.filter(a => isTried(p, a.id)).length;
+  return `<div class="person" data-mode="${modeOf(p)}" data-id="${esc(p.id)}">
+    <div class="avatar">${esc((p.name || '?')[0].toUpperCase())}</div>
+    <div class="body"><div class="name">${esc(p.name)}</div>
+      <div class="sub">${m.length} match${m.length === 1 ? '' : 'es'} · ${tried} tried</div></div>
+    <div class="arrow">›</div></div>`;
 }
+function renderPeople() {
+  $('partnerBox').innerHTML = S.partner ? personCard(S.partner)
+    : `<div class="invite">Send your partner your link. Once they open it and send theirs back, your couple matches show up here.<br><button class="btn" data-share="couple">Connect your partner</button></div>`;
+  $('friendsBox').innerHTML = S.friends.map(personCard).join('')
+    + `<div class="invite">${S.friends.length ? 'Add as many friends as you like.' : 'Send your link to friends. Each friend gets their own match list.'}<br><button class="btn" data-share="friend">＋ Add a friend</button></div>`;
+}
+$('view-people').addEventListener('click', e => {
+  const sh = e.target.closest('[data-share]');
+  if (sh) return openShare(sh.dataset.share);
+  const card = e.target.closest('.person');
+  if (card) openList(findPerson(card.dataset.id, card.dataset.mode));
+});
 
-/* Match list */
+/* Match list with one person */
+function openList(p) { listPerson = p; filter = 'all'; setFilterButtons(); showView('list'); }
+function setFilterButtons() { $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.f === filter)); }
+
 const urlCache = new Map();
 async function photoUrl(pid) {
   if (urlCache.has(pid)) return urlCache.get(pid);
@@ -596,38 +867,46 @@ async function photoUrl(pid) {
   return url;
 }
 
-async function renderMatches() {
+async function renderList() {
+  const p = listPerson;
+  if (!p) return showView('people');
+  const mode = modeOf(p);
+  $('listTitle').textContent = `You & ${p.name} ${MODES[mode].icon}`;
+  $('listSub').textContent = `${mode === 'couple' ? 'Couple' : 'Friend'} matches · ${p.name}’s answers from ${new Date(p.updated).toLocaleDateString()}`;
+  $('updateBox').innerHTML = `🔄 Swiped more? Send ${esc(p.name)} your newest link. If ${esc(p.name)} swiped more, ask them for a new link.<br><button class="btn ghost small" id="listShare">Send ${esc(p.name)} my link</button>`;
+  $('listShare').onclick = () => openShare(mode, { title: `Send ${p.name} your link` });
+
   const list = $('matchList');
-  let matches = getMatches();
-  const tried = a => !!S.journal[a.id]?.tried;
-  if (filter === 'todo') matches = matches.filter(a => !tried(a));
-  if (filter === 'tried') matches = matches.filter(tried);
-  // Not-tried first, then tried ones newest first
-  matches.sort((a, b) => (tried(a) - tried(b)) || ((S.journal[b.id]?.date || '').localeCompare(S.journal[a.id]?.date || '')));
+  const all = matchesWith(p);
+  let matches = all;
+  if (filter === 'todo') matches = matches.filter(a => !isTried(p, a.id));
+  if (filter === 'tried') matches = matches.filter(a => isTried(p, a.id));
+  // Not tried first (starred ones on top), then tried ones newest first
+  const last = a => entriesFor(p, a.id)[0]?.date || '';
+  matches.sort((a, b) => (isTried(p, a.id) - isTried(p, b.id))
+    || (whyText(b, p).star - whyText(a, p).star)
+    || last(b).localeCompare(last(a)));
 
   if (!matches.length) {
-    const someoneUnfinished = remaining(0).length || remaining(1).length;
     list.innerHTML = `<div class="note"><div class="big">${filter === 'tried' ? '📔' : '💌'}</div>${
       filter === 'tried' ? 'Nothing ticked as tried yet.<br>Tick the box next to a match once you\'ve done it.'
-      : filter === 'todo' && getMatches().length ? 'You\'ve tried everything on your list. Impressive! 🎉'
-      : someoneUnfinished ? 'No matches yet.<br>Matches appear once you have <b>both</b> swiped on the same activity.'
-      : 'No matches this time. Try adding your own activities in ⚙️ Settings.'}</div>`;
+      : filter === 'todo' && all.length ? 'You\'ve tried everything on this list. Impressive! 🎉'
+      : `No matches yet.<br>Matches show up once you have <b>both</b> swiped the same activity. Keep swiping, and swap new links with ${esc(p.name)}.`}</div>`;
     return;
   }
-
   list.innerHTML = matches.map(a => {
-    const j = S.journal[a.id] || {}, w = whyText(a);
-    const dateTxt = j.tried && j.date ? ` · ${new Date(j.date + 'T00:00').toLocaleDateString()}` : '';
-    return `<div class="match ${j.tried ? 'tried' : ''}" data-id="${a.id}">
+    const es = entriesFor(p, a.id), j = es[0], w = whyText(a, p), photos = es.flatMap(e => e.photos);
+    const dateTxt = j?.date ? ` · ${fmtDate(j.date)}` : '';
+    const times = es.length > 1 ? ` · ${es.length}×` : '';
+    return `<div class="match ${j ? 'tried' : ''}" data-id="${esc(a.id)}">
       <div class="emoji">${esc(a.e)}</div>
       <div class="body"><div class="name">${esc(a.t)}</div>
-        <div class="why ${w.s ? 'super' : ''}">${w.t}${dateTxt}${j.text ? ' · 📝' : ''}</div>
-        ${j.photos?.length ? `<div class="thumbs" data-photos="${j.photos.slice(0, 5).join(',')}"></div>` : ''}
+        <div class="sub why ${w.star ? 'super' : ''}">${w.t}${dateTxt}${times}${es.some(e => e.text) ? ' · 📝' : ''}</div>
+        ${photos.length ? `<div class="thumbs" data-photos="${photos.slice(0, 5).join(',')}"></div>` : ''}
       </div>
-      <label class="tick" onclick="event.stopPropagation()"><input type="checkbox" data-tick="${a.id}" ${j.tried ? 'checked' : ''}>Tried</label>
+      <label class="tick" onclick="event.stopPropagation()"><input type="checkbox" data-tick="${esc(a.id)}" ${j ? 'checked' : ''}>Tried</label>
     </div>`;
   }).join('');
-
   for (const el of list.querySelectorAll('.thumbs')) {
     const urls = await Promise.all(el.dataset.photos.split(',').map(photoUrl));
     el.innerHTML = urls.filter(Boolean).map(u => `<img src="${u}" alt="">`).join('');
@@ -635,39 +914,91 @@ async function renderMatches() {
 }
 
 /* ---------------------------------------------------------------
-   6. Journal (tried it + photos + summary)
+   8. Journal
+   One relationship journal (all couple entries) and one friends journal
+   (all friend entries). Each entry = one time you did something.
 ---------------------------------------------------------------- */
-let openId = null;
-const journalOf = id => (S.journal[id] ||= { tried: false, date: '', text: '', photos: [] });
+const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString();
+let openEntry = null;
 
-function openJournal(id) {
-  openId = id;
-  const a = byId(id), j = journalOf(id);
+async function renderJournal() {
+  const mode = S.journalMode;
+  $('journalModes').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const list = S.entries.filter(e => e.mode === mode).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (!list.length) {
+    $('entryList').innerHTML = `<div class="note"><div class="big">📔</div>Your ${mode === 'couple' ? 'relationship' : 'friends'} journal is empty.<br>
+      Go to Matches and tick “Tried” on something you've done. It shows up here, and you can add photos and notes.</div>`;
+    return;
+  }
+  $('entryList').innerHTML = list.map(e => {
+    const a = byId(e.aid) || e, who = whoText(e);
+    return `<div class="entry" data-entry="${e.id}">
+      <div class="entry-top"><div class="emoji">${esc(a.e)}</div>
+        <div><div class="name">${esc(a.t)}</div><div class="sub">${[e.date ? fmtDate(e.date) : '', esc(who)].filter(Boolean).join(' · ')}</div></div></div>
+      ${e.text ? `<div class="text">${esc(e.text)}</div>` : ''}
+      ${e.photos.length ? `<div class="pics" data-photos="${e.photos.join(',')}"></div>` : ''}
+    </div>`;
+  }).join('');
+  for (const el of $('entryList').querySelectorAll('.pics')) {
+    const urls = await Promise.all(el.dataset.photos.split(',').map(photoUrl));
+    el.innerHTML = urls.filter(Boolean).map(u => `<img src="${u}" alt="">`).join('');
+  }
+}
+
+function openEntryEditor(e) {
+  if (!e) return;
+  openEntry = e;
+  const a = byId(e.aid) || e;
   $('jEmoji').textContent = a.e;
   $('jTitle').textContent = a.t;
-  $('jWhy').innerHTML = whyText(a).t;
-  $('jTried').checked = j.tried;
-  $('jDate').value = j.date;
-  $('jText').value = j.text;
+  $('jDate').value = e.date;
+  $('jText').value = e.text;
   $('jSaved').textContent = '';
-  $('jBody').hidden = !j.tried;
+  renderWho();
   renderPhotos();
-  $('journal').showModal();
+  if (!$('journal').open) $('journal').showModal();
+}
+
+// "Who was there?" — tap names to add or remove people
+function renderWho() {
+  const e = openEntry;
+  const options = e.mode === 'couple' ? (S.partner ? [S.partner] : []) : S.friends;
+  const optionIds = new Set(options.map(p => p.id));
+  const removed = e.with.filter(id => !optionIds.has(id));   // people no longer connected
+  $('jWho').innerHTML = options.map(p => `<button class="${e.with.includes(p.id) ? 'on' : ''}" data-who="${esc(p.id)}">${esc(p.name)}</button>`).join('')
+    + removed.map(id => `<span class="on">${esc(personName(e, id))}</span>`).join('')
+    || '<span>Just you</span>';
 }
 
 async function renderPhotos() {
-  const j = journalOf(openId);
-  const urls = await Promise.all(j.photos.map(photoUrl));
-  $('jPhotos').innerHTML = j.photos.map((pid, i) =>
+  const e = openEntry;
+  const urls = await Promise.all(e.photos.map(photoUrl));
+  $('jPhotos').innerHTML = e.photos.map((pid, i) =>
     `<div class="photo"><img src="${urls[i]}" data-big="${pid}" alt="Photo ${i + 1}"><button class="x" data-remove="${pid}" aria-label="Remove photo">✕</button></div>`).join('')
     + `<div class="add-photo" id="addPhoto"><span class="plus">＋</span>Add photo</div>`;
 }
 
-function setTried(id, on) {
-  const j = journalOf(id);
-  j.tried = on;
-  if (on && !j.date) j.date = new Date().toISOString().slice(0, 10);
-  save();
+async function deleteEntry(e) {
+  for (const pid of e.photos) { await db.del('photo:' + pid); urlCache.delete(pid); }
+  S.entries = S.entries.filter(x => x !== e);
+}
+
+// Unticking "Tried" in someone's match list
+async function untick(p, aid) {
+  const list = entriesFor(p, aid), solo = list.filter(e => e.with.length === 1);
+  if (solo.some(hasContent) && !confirm(`Delete your journal entry for “${byId(aid).t}”? Its photos and notes will be deleted too.`)) return false;
+  for (const e of list) {
+    if (e.with.length > 1) e.with = e.with.filter(x => x !== p.id);   // keep it for the others who were there
+    else await deleteEntry(e);
+  }
+  await save(); renderList();
+  return true;
+}
+
+function refreshView() {
+  const v = document.querySelector('.view.active')?.id.replace('view-', '');
+  if (v === 'list') renderList();
+  if (v === 'journal') renderJournal();
 }
 
 function flashSaved() {
@@ -689,7 +1020,7 @@ async function shrinkImage(file, max = 1400) {
 }
 
 async function addPhotos(files) {
-  const j = journalOf(openId);
+  const j = openEntry;
   for (const f of files) {
     try {
       const blob = await shrinkImage(f);
@@ -703,7 +1034,7 @@ async function addPhotos(files) {
 
 async function removePhoto(pid) {
   if (!confirm('Remove this photo?')) return;
-  const j = journalOf(openId);
+  const j = openEntry;
   j.photos = j.photos.filter(p => p !== pid);
   await db.del('photo:' + pid);
   urlCache.delete(pid);
@@ -711,8 +1042,31 @@ async function removePhoto(pid) {
 }
 
 /* ---------------------------------------------------------------
-   7. Backup / restore / reset
+   9. Settings: people, own activities, backup, reset
 ---------------------------------------------------------------- */
+function renderPeopleSettings() {
+  const rows = [...(S.partner ? [S.partner] : []), ...S.friends];
+  $('peopleList').innerHTML = rows.length ? rows.map(p =>
+    `<div class="person-row"><span>${MODES[modeOf(p)].icon} ${esc(p.name)}</span>
+     <button class="btn danger small" data-rm="${modeOf(p)}" data-id="${esc(p.id)}">Remove</button></div>`).join('')
+    : '<div class="small-muted">Nobody connected yet. Go to Matches to send your link.</div>';
+}
+
+async function removePerson(mode, id) {
+  const p = findPerson(id, mode);
+  if (!p) return;
+  if (!confirm(`Remove ${p.name}? Your match list with ${p.name} goes away. Your journal entries stay in your journal.`)) return;
+  if (mode === 'couple') S.partner = null; else S.friends = S.friends.filter(f => f !== p);
+  // Remove the activities that only this person added
+  const theirs = new Set(S.custom.filter(a => a.by === id && a.m === MODES[mode].key).map(a => a.id));
+  S.custom = S.custom.filter(a => !theirs.has(a.id));
+  for (const id2 of theirs) delete S.swipes[mode][id2];
+  syncOrders(); await save();
+  renderPeopleSettings();
+  if (listPerson === p) listPerson = null;
+  toast(`${p.name} removed`);
+}
+
 const blobToDataUrl = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 
 async function exportBackup() {
@@ -720,7 +1074,7 @@ async function exportBackup() {
   for (const k of await db.keys()) {
     if (String(k).startsWith('photo:')) photos[k] = await blobToDataUrl(await db.get(k));
   }
-  const data = JSON.stringify({ app: 'together', version: 1, state: S, photos });
+  const data = JSON.stringify({ app: 'together', version: 2, state: S, photos });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
   a.download = `together-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -735,9 +1089,8 @@ async function importBackup(file) {
     if (!confirm('This replaces everything in the app with the backup. Continue?')) return;
     await db.clear();
     for (const [k, url] of Object.entries(data.photos || {})) await db.set(k, await (await fetch(url)).blob());
-    S = { ...fresh(), ...data.state };
+    await db.set('state', data.state);
     urlCache.clear();
-    await save();
     toast('Backup restored');
     $('settings').close();
     start();
@@ -745,26 +1098,59 @@ async function importBackup(file) {
 }
 
 /* ---------------------------------------------------------------
-   8. Buttons & events
+   10. Moving data from the old "one phone for both" version
+---------------------------------------------------------------- */
+function askMigrate(old) {
+  $('migrateBtns').innerHTML = old.names.map((n, i) => `<button class="btn" data-i="${i}">${esc(n)}</button>`).join('');
+  $('migrate').oncancel = e => e.preventDefault();
+  $('migrateBtns').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.dataset.i, o = 1 - i;
+    S = fresh();
+    S.me = { id: rid(), name: old.names[i] };
+    S.swipes.couple = old.swipes?.[i] || {};
+    S.order.couple = old.order?.[i] || [];
+    S.history.couple = old.history?.[i] || [];
+    S.partner = { id: rid(), name: old.names[o], swipes: old.swipes?.[o] || {}, updated: Date.now() };
+    S.custom = (old.custom || []).map(a => ({ ...a, c: a.c === 'Your own idea' ? '' : (a.c || ''), m: a.m || 'b', by: null }));
+    S.entries = Object.entries(old.journal || {})
+      .filter(([, j]) => j && (j.tried || j.text || j.photos?.length))
+      .map(([aid, j]) => {
+        const a = byId(aid) || {};
+        return { id: rid(), mode: 'couple', aid, e: a.e || '✨', t: a.t || '', with: [S.partner.id], names: { [S.partner.id]: S.partner.name },
+                 date: j.date || '', text: j.text || '', photos: j.photos || [] };
+      });
+    $('migrate').close();
+    ready();
+    // Let the partner continue on their own phone without swiping again
+    const payload = { a: 'tg', v: 2, t: 'move', you: { id: S.partner.id, n: S.partner.name, ...packSwipes(S.partner.swipes) }, from: myPayload('couple') };
+    openShare('couple', {
+      payload, title: `Send ${S.partner.name} their answers`,
+      text: `${esc(S.partner.name)} can now use the app on their own phone. Send them this link so they don't have to swipe again and you stay connected. Your journal and photos stay on this phone.`,
+    });
+  };
+  $('migrate').showModal();
+}
+
+/* ---------------------------------------------------------------
+   11. Buttons & events
 ---------------------------------------------------------------- */
 $('startBtn').onclick = () => {
-  const a = $('nameA').value.trim(), b = $('nameB').value.trim();
-  if (!a || !b) return toast('Please enter both names');
-  S.names = [a, b];
-  syncOrders(); save();
-  me = 0;
-  showView('swipe');
+  const n = $('nameMe').value.trim();
+  if (!n) return toast('Please enter your name');
+  S.me = { id: rid(), name: n };
+  ready();
 };
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(b.dataset.view));
-$('who').onclick = e => { const b = e.target.closest('button'); if (b) switchPerson(+b.dataset.p); };
-$('coverBtn').onclick = () => $('cover').classList.remove('show');
+$('modes').onclick = e => { const b = e.target.closest('button'); if (b) { S.mode = b.dataset.mode; save(); renderSwipe(); } };
 $('yesBtn').onclick = () => decide('yes');
 $('noBtn').onclick = () => decide('no');
 $('superBtn').onclick = () => decide('super');
 $('undoBtn').onclick = undo;
+$('backBtn').onclick = () => showView('people');
 document.addEventListener('keydown', e => {
-  if (!$('view-swipe').classList.contains('active') || document.querySelector('dialog[open]') || $('cover').classList.contains('show')) return;
+  if (!$('view-swipe').classList.contains('active') || document.querySelector('dialog[open]')) return;
   if (e.key === 'ArrowRight') decide('yes');
   if (e.key === 'ArrowLeft') decide('no');
   if (e.key === 'ArrowUp') decide('super');
@@ -772,23 +1158,44 @@ document.addEventListener('keydown', e => {
 
 $('filters').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  filter = b.dataset.f;
-  $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
-  renderMatches();
+  filter = b.dataset.f; setFilterButtons(); renderList();
 };
-$('matchList').addEventListener('change', e => {
-  const id = e.target.dataset.tick; if (!id) return;
-  setTried(id, e.target.checked);
-  updateBadge();
-  if (e.target.checked) openJournal(id); else renderMatches();
+$('matchList').addEventListener('change', async ev => {
+  const aid = ev.target.dataset.tick; if (!aid) return;
+  const p = listPerson;
+  if (ev.target.checked) {
+    const e = newEntry(modeOf(p), aid, [p.id]);
+    await save(); renderList(); openEntryEditor(e);
+  } else if (!(await untick(p, aid))) ev.target.checked = true;
 });
-$('matchList').addEventListener('click', e => {
-  const row = e.target.closest('.match'); if (row) openJournal(row.dataset.id);
+$('matchList').addEventListener('click', ev => {
+  const row = ev.target.closest('.match'); if (!row) return;
+  const e = entriesFor(listPerson, row.dataset.id)[0];
+  if (e) openEntryEditor(e);
+  else toast('Tick “Tried” once you’ve done it — then you can add photos and notes');
 });
+$('journalModes').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.journalMode = b.dataset.mode; save(); renderJournal(); } };
+$('entryList').onclick = ev => { const c = ev.target.closest('[data-entry]'); if (c) openEntryEditor(S.entries.find(e => e.id === c.dataset.entry)); };
 
-$('jTried').onchange = e => { setTried(openId, e.target.checked); $('jBody').hidden = !e.target.checked; $('jDate').value = journalOf(openId).date; };
-$('jDate').onchange = e => { journalOf(openId).date = e.target.value; save(); flashSaved(); };
-$('jText').oninput = e => { journalOf(openId).text = e.target.value; clearTimeout($('jText')._t); $('jText')._t = setTimeout(() => { save(); flashSaved(); }, 400); };
+$('jWho').onclick = ev => {
+  const b = ev.target.closest('[data-who]'); if (!b) return;
+  const e = openEntry, id = b.dataset.who;
+  if (e.with.includes(id)) e.with = e.with.filter(x => x !== id);
+  else { e.with.push(id); e.names[id] = findPerson(id, e.mode)?.name || ''; }
+  save(); renderWho(); flashSaved();
+};
+$('jDate').onchange = ev => { openEntry.date = ev.target.value; save(); flashSaved(); };
+$('jText').oninput = ev => { openEntry.text = ev.target.value; clearTimeout($('jText')._t); $('jText')._t = setTimeout(() => { save(); flashSaved(); }, 400); };
+$('jAgain').onclick = async () => {
+  const e = newEntry(openEntry.mode, openEntry.aid, openEntry.with);
+  await save(); openEntryEditor(e);
+  toast('New entry — add the photos and notes from this time');
+};
+$('jDelete').onclick = async () => {
+  if (hasContent(openEntry) && !confirm('Delete this journal entry with its photos and notes?')) return;
+  await deleteEntry(openEntry); await save();
+  $('journal').close();
+};
 $('jPhotos').onclick = e => {
   if (e.target.closest('#addPhoto')) return $('jFile').click();
   const rm = e.target.closest('[data-remove]'); if (rm) return removePhoto(rm.dataset.remove);
@@ -799,53 +1206,96 @@ $('jFile').onchange = e => { addPhotos([...e.target.files]); e.target.value = ''
 const closeJournal = () => { save(); $('journal').close(); };
 $('jDone').onclick = closeJournal;
 $('jClose').onclick = closeJournal;
-$('journal').addEventListener('close', () => { save(); renderMatches(); updateBadge(); });
+$('journal').addEventListener('close', () => { save(); refreshView(); });
 $('photoView').onclick = () => $('photoView').close();
 
-$('settingsBtn').onclick = () => { $('sNameA').value = S.names[0]; $('sNameB').value = S.names[1]; $('settings').showModal(); };
+$('customCat').innerHTML = '<option value="">Choose a category…</option>' + CATEGORIES.map(c => `<option>${esc(c)}</option>`).join('');
+$('settingsBtn').onclick = () => {
+  if (!S.me) return;
+  $('sName').value = S.me.name;
+  $('customMode').value = S.mode === 'couple' ? 'c' : 'f';
+  renderPeopleSettings();
+  $('settings').showModal();
+};
 $('sClose').onclick = () => $('settings').close();
 $('settings').addEventListener('close', () => {
-  const a = $('sNameA').value.trim(), b = $('sNameB').value.trim();
-  if (a && b && (a !== S.names[0] || b !== S.names[1]) && S.names[0]) { S.names = [a, b]; save(); renderAll(); }
+  const n = $('sName').value.trim();
+  if (S.me && n && n !== S.me.name) { S.me.name = n; save(); }
+  const active = document.querySelector('.view.active')?.id.replace('view-', '');
+  if (active && active !== 'setup') showView(active);
 });
+$('peopleList').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) removePerson(b.dataset.rm, b.dataset.id); };
 $('addCustom').onclick = () => {
-  const t = $('customTitle').value.trim(), c = $('customCat').value;
+  const t = $('customTitle').value.trim(), c = $('customCat').value, m = $('customMode').value;
   if (!t) return toast('Type an activity first');
   if (!c) return toast('Pick a category');
-  S.custom.push({ id: 'custom-' + Date.now().toString(36), e: $('customEmoji').value.trim() || '✨', t, c });
-  // Put it next in both decks so you see it soon
+  const id = 'custom-' + rid();
+  S.custom.push({ id, e: $('customEmoji').value.trim() || '✨', t, c, m, by: null });
   syncOrders();
-  const id = S.custom[S.custom.length - 1].id;
-  for (const p of [0, 1]) S.order[p] = [id, ...S.order[p].filter(x => x !== id)];
-  save(); renderAll();
+  for (const mode of ['couple', 'friend']) if (S.order[mode].includes(id)) S.order[mode] = [id, ...S.order[mode].filter(x => x !== id)];
+  save();
   $('customTitle').value = ''; $('customEmoji').value = ''; $('customCat').value = '';
-  toast('Added to both decks');
+  toast('Added to your deck — send a new link so others get it too');
 };
 $('exportBtn').onclick = exportBackup;
 $('importBtn').onclick = () => $('importFile').click();
 $('importFile').onchange = e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; };
 $('resetSwipes').onclick = () => {
-  if (!confirm('Clear both people\'s swipes and start swiping again? Journal entries are kept.')) return;
-  S.swipes = [{}, {}]; S.history = [[], []]; S.order = [[], []];
-  syncOrders(); save(); me = 0; renderAll(); $('settings').close(); showView('swipe');
+  const mode = S.mode;
+  if (!confirm(`Clear all your ${MODES[mode].label.toLowerCase()}-mode answers and swipe again? Journal entries are kept.`)) return;
+  S.swipes[mode] = {}; S.history[mode] = []; S.order[mode] = [];
+  syncOrders(); save(); $('settings').close(); showView('swipe');
 };
 $('resetAll').onclick = async () => {
-  if (!confirm('Delete EVERYTHING — names, swipes, journal and photos? This cannot be undone.')) return;
-  await db.clear(); urlCache.clear(); S = fresh(); me = 0;
+  if (!confirm('Delete EVERYTHING — your answers, partner, friends, journal and photos? This cannot be undone.')) return;
+  await db.clear(); urlCache.clear(); S = fresh(); listPerson = null;
   $('settings').close(); start();
 };
 
+// A share link opened while the app is already open
+window.addEventListener('hashchange', () => {
+  const code = takeLinkFromAddress();
+  if (!code) return;
+  if (S.me) handleLink(code); else pendingLink = code;
+});
+function takeLinkFromAddress() {
+  if (!location.hash.startsWith('#join=')) return null;
+  const code = location.hash.slice(6);
+  history.replaceState(null, '', location.pathname + location.search);   // don't keep answers in the address bar
+  return code;
+}
+
 /* ---------------------------------------------------------------
-   9. Start
+   12. Start
 ---------------------------------------------------------------- */
-async function start() {
-  try { const saved = await db.get('state'); if (saved) S = { ...fresh(), ...saved }; }
-  catch { toast('Could not load saved data'); }
-  // Older versions labelled own activities "Your own idea" — drop that label
-  S.custom.forEach(a => { if (a.c === 'Your own idea') a.c = ''; });
-  if (!S.names[0]) { $('nameA').value = ''; $('nameB').value = ''; return showView('setup'); }
-  syncOrders();
+function ready() {
+  syncOrders(); save();
   showView('swipe');
+  if (pendingLink) { const c = pendingLink; pendingLink = null; handleLink(c); }
+}
+
+async function start() {
+  listPerson = null;
+  S = fresh();
+  pendingLink = takeLinkFromAddress() || pendingLink;
+  let saved = null;
+  try { saved = await db.get('state'); } catch { toast('Could not load saved data'); }
+  if (saved?.v === 2) S = { ...fresh(), ...saved };
+  else if (saved?.names?.[0]) return askMigrate(saved);   // data from the old one-phone version
+
+  if (!S.me && pendingLink) {
+    // Someone moved this person's answers over from the old version
+    try {
+      const p = await decodeLink(pendingLink);
+      if (p.t === 'move' && p.you?.id) {
+        S.me = { id: String(p.you.id).slice(0, 40), name: String(p.you.n || 'Me').slice(0, 20) };
+        S.swipes.couple = unpackSwipes(p.you);
+        toast(`Welcome, ${S.me.name}! Your answers were moved over.`);
+      }
+    } catch {}
+  }
+  if (!S.me) { $('nameMe').value = ''; return showView('setup'); }
+  ready();
 }
 start();
 </script>
