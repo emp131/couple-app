@@ -172,6 +172,10 @@
         <p>Swipe through activities: right = yes, left = no, star = “I really want this!”.<br>Then send your link to your partner or friends and see what you both like.</p>
         <label class="field">Your name<input id="nameMe" maxlength="20" autocomplete="off" placeholder="e.g. Alex"></label>
         <button class="btn full" id="startBtn">Let's start</button>
+        <div class="update-box" id="setupHint" hidden style="text-align:left">
+          <b>Used this app before?</b> Then this link probably opened in a different browser (for example inside KakaoTalk or WhatsApp), which can't see your saved swipes.<br>
+          Instead: copy the link, open the app the way you usually do (Safari, Chrome or the home screen icon), go to <b>Matches</b> and paste it into <b>“Got a link?”</b>.
+        </div>
       </div>
     </section>
 
@@ -198,6 +202,12 @@
       <div id="partnerBox"></div>
       <div class="group-title">👯 Your friends</div>
       <div id="friendsBox"></div>
+      <div class="group-title">🔗 Got a link?</div>
+      <div class="small-muted">If someone sent you their link, you can paste it here instead of tapping it. That way it always opens in this app with your saved swipes.</div>
+      <div class="row">
+        <input class="plain-input" id="pasteLink" placeholder="Paste the link here" autocomplete="off">
+        <button class="btn" id="pasteBtn" style="flex:0 0 auto">Open</button>
+      </div>
     </section>
 
     <!-- Match list with one person -->
@@ -615,10 +625,24 @@ function unpackSwipes(p) {
   return sw;
 }
 function myPayload(mode) {
-  return {
+  const p = {
     a: 'tg', v: 2, m: MODES[mode].key, id: S.me.id, n: S.me.name, ...packSwipes(S.swipes[mode]),
     i: S.custom.filter(a => !a.by && inMode(a, mode)).map(a => [a.id, a.e, a.t, a.c]),
   };
+  // Couple links also carry your partner's answers as you know them,
+  // so your partner can get them back if their phone lost them.
+  if (mode === 'couple' && S.partner) p.you = { id: S.partner.id, ...packSwipes(S.partner.swipes) };
+  return p;
+}
+
+// Fill in your own couple answers from a link (only ones you don't have yet)
+function restoreMine(you, force) {
+  if (!you || (!force && you.id !== S.me.id)) return 0;
+  let n = 0;
+  for (const [id, v] of Object.entries(unpackSwipes(you))) {
+    if (!S.swipes.couple[id]) { S.swipes.couple[id] = v; n++; }
+  }
+  return n;
 }
 const streamBytes = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 async function encodeLink(obj) {
@@ -659,22 +683,40 @@ async function handleLink(code) {
   let p;
   try { p = await decodeLink(code); }
   catch { return alert('This link doesn’t work. Ask for a new one, or update your browser.'); }
-  if (p.t === 'move') p = p.from;           // a "moved from the old version" link
+  // Get back your own answers if the link carries them
+  let restored = 0;
+  if (p.t === 'move') { restored = restoreMine(p.you, true); p = p.from; }   // a "moved from the old version" link
+  else if (p.m === 'c') restored = restoreMine(p.you, false);
+  if (restored) { await save(); setTimeout(() => toast(`↩️ Got back ${restored} of your answers`), 2600); }
+
   if (!p || typeof p.id !== 'string') return alert('This link doesn’t work. Ask for a new one.');
   if (p.id === S.me.id) return toast('That’s your own link 🙂');
 
-  const mode = p.m === 'c' ? 'couple' : 'friend', name = esc(String(p.n || 'Someone').slice(0, 20));
+  const mode = p.m === 'c' ? 'couple' : 'friend', rawName = String(p.n || 'Someone').slice(0, 20), name = esc(rawName);
   const existing = findPerson(p.id, mode);
   if (existing) {
     applyPayload(existing, p, mode); await save();
     toast(`Updated ${existing.name}’s answers`);
     return openList(existing);
   }
+  // Same person, but on a new phone or in another browser?
   if (mode === 'couple' && S.partner) {
-    return ask({ emoji: '💞', title: 'You already have a partner connected', yes: 'OK', noButton: false,
-      text: `You're connected with ${esc(S.partner.name)}. You can only have one partner at a time. To connect with ${name} instead, remove ${esc(S.partner.name)} in ⚙️ Settings first.` });
+    const old = S.partner;
+    const same = await ask({ emoji: '💞', title: `Is this ${esc(old.name)} on a new phone or browser?`, yes: 'Yes, update', no: 'No',
+      text: `You're already connected with ${esc(old.name)}. If this link is from ${esc(old.name)}, tap “Yes, update” — your matches and journal stay.<br><br>If it's someone else: you can only have one partner, so remove ${esc(old.name)} in ⚙️ Settings first.` });
+    return same ? switchPerson(old, p, mode) : undefined;
   }
-  const ok = await ask(mode === 'couple'
+  let asked = false;
+  if (mode === 'friend') {
+    const twin = S.friends.find(f => f.name.trim().toLowerCase() === rawName.trim().toLowerCase());
+    if (twin) {
+      const same = await ask({ emoji: '👯', title: `Is this the same ${name}?`, yes: 'Yes, update', no: 'No, add new',
+        text: `You already have a friend called ${name}. If it's the same person on a new phone or browser, tap “Yes, update” — your matches and journal stay. If not, they're added as a new friend.` });
+      if (same) return switchPerson(twin, p, mode);
+      asked = true;
+    }
+  }
+  const ok = asked || await ask(mode === 'couple'
     ? { emoji: '💞', title: `Connect with ${name} as your partner?`, yes: 'Connect', text: `You'll see the couple activities you both want to do.` }
     : { emoji: '👯', title: `Add ${name} as a friend?`, yes: 'Add friend', text: `You'll see the friend activities you both want to do.` });
   if (!ok) return;
@@ -685,12 +727,27 @@ async function handleLink(code) {
   openShare(mode, { title: `Now send ${person.name} your link`, text: `So ${esc(person.name)} sees your matches too.` });
 }
 
+// The same person came back with a new link code (new phone or browser): keep everything, update the code
+async function switchPerson(person, p, mode) {
+  const oldId = person.id, newId = p.id.slice(0, 40), oldSwipes = person.swipes;
+  person.id = newId;
+  for (const a of S.custom) if (a.by === oldId) a.by = newId;
+  applyPayload(person, p, mode);
+  person.swipes = { ...oldSwipes, ...person.swipes };   // keep answers they gave before
+  for (const e of S.entries) {
+    if (e.mode === mode && e.with.includes(oldId)) { e.with = e.with.map(x => x === oldId ? newId : x); e.names[newId] = person.name; }
+  }
+  await save();
+  openList(person);
+  openShare(mode, { title: `Now send ${person.name} your link`, text: `So ${esc(person.name)}’s app is connected with yours again${mode === 'couple' ? ' and gets back any answers it was missing' : ''}.` });
+}
+
 /* ---------------------------------------------------------------
    6. Small dialogs
 ---------------------------------------------------------------- */
-function ask({ emoji, title, text, yes, noButton = true }) {
+function ask({ emoji, title, text, yes, no = 'Not now', noButton = true }) {
   $('askEmoji').textContent = emoji; $('askTitle').innerHTML = title; $('askText').innerHTML = text;
-  $('askYes').textContent = yes; $('askNo').hidden = !noButton;
+  $('askYes').textContent = yes; $('askNo').textContent = no; $('askNo').hidden = !noButton;
   $('ask').showModal();
   return new Promise(res => {
     const done = v => { $('ask').close(); $('askYes').onclick = $('askNo').onclick = null; res(v); };
@@ -707,7 +764,7 @@ async function openShare(mode, { title, text, payload } = {}) {
   $('shTitle').textContent = title || (mode === 'couple' ? 'Connect with your partner' : 'Add friends');
   $('shText').innerHTML = text || `Send this link to ${forWho}. When they open it, you're connected. They send their link back, and you both see your matches.`;
   $('shLink').value = link;
-  $('shNote').innerHTML = `🔒 The link holds your ${mode === 'couple' ? 'couple' : 'friend'}-mode answers (also your “no”s), so only send it to people you trust.<br>🔄 Swiped more later? Send a new link so they see your newest answers.`;
+  $('shNote').innerHTML = `🔒 The link holds your ${mode === 'couple' ? 'couple' : 'friend'}-mode answers (also your “no”s), so only send it to people you trust.<br>🔄 Swiped more later? Send a new link so they see your newest answers.<br>📱 If the link opens an empty app, it opened in a different browser. Paste it into the app instead (Matches → “Got a link?”).`;
   $('shShare').hidden = !navigator.share;
   $('shShare').onclick = () => navigator.share({
     title: 'Together',
@@ -847,6 +904,12 @@ function renderPeople() {
   $('friendsBox').innerHTML = S.friends.map(personCard).join('')
     + `<div class="invite">${S.friends.length ? 'Add as many friends as you like.' : 'Send your link to friends. Each friend gets their own match list.'}<br><button class="btn" data-share="friend">＋ Add a friend</button></div>`;
 }
+$('pasteBtn').onclick = () => {
+  const m = $('pasteLink').value.match(/#join=([A-Za-z0-9_-]+)/);
+  if (!m) return toast('That doesn’t look like a Together link');
+  $('pasteLink').value = '';
+  handleLink(m[1]);
+};
 $('view-people').addEventListener('click', e => {
   const sh = e.target.closest('[data-share]');
   if (sh) return openShare(sh.dataset.share);
@@ -1294,7 +1357,7 @@ async function start() {
       }
     } catch {}
   }
-  if (!S.me) { $('nameMe').value = ''; return showView('setup'); }
+  if (!S.me) { $('nameMe').value = ''; $('setupHint').hidden = !pendingLink; return showView('setup'); }
   ready();
 }
 start();
